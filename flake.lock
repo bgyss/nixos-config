@@ -40,11 +40,11 @@
     "dagger-tap": {
       "flake": false,
       "locked": {
-        "lastModified": 1794953776,
-        "narHash": "sha256-96XWl3d98c+YA0irSg7rNf7kOqKrntfQbh9H4WiNKNM=",
+        "lastModified": 1795641329,
+        "narHash": "sha256-5j5bgNsU3UDaGTFLqm6sk4ZpvcsgiV0+ZG0navoNGck=",
         "owner": "dagger",
         "repo": "homebrew-tap",
-        "rev": "0194ec5eea7fe74d0f868ef11175f67658ee9a90",
+        "rev": "a4b5d11b18e3fd9e186da8fdd2676c70d5d07807",
         "type": "github"
       },
       "original": {
