@@ -6,11 +6,11 @@ if prev.stdenv.hostPlatform.system == "aarch64-darwin" then
   {
     uv = prev.stdenvNoCC.mkDerivation rec {
       pname = "uv";
-      version = "0.13.10";
+      version = "0.13.12";
 
       src = prev.fetchurl {
         url = "https://github.com/astral-sh/uv/releases/download/${version}/uv-aarch64-apple-darwin.tar.gz";
-        sha256 = "sha256-5Bm/B1M72/SHlfx5NgHINN1521eoxJzo4lz+OoY5lY0=";
+        sha256 = "sha256-2QXhpkVIJVw+0SNfyTPl99DVtzUdK0WMcV1HV3/hQSw=";
       };
 
       sourceRoot = "uv-aarch64-apple-darwin";
