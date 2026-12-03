@@ -3,7 +3,7 @@
     {
       "name": "claude-code",
       "overlay": "overlays/41-claude-code.nix",
-      "current_version": "2.1.334",
+      "current_version": "2.1.335",
       "check": {
         "method": "github-release",
         "repo": "anthropics/claude-code"
@@ -56,7 +56,7 @@
     {
       "name": "trailbase",
       "overlay": "overlays/50-trailbase.nix",
-      "current_version": "0.37.2",
+      "current_version": "0.37.3",
       "check": {
         "method": "github-release",
         "repo": "trailbaseio/trailbase"
@@ -119,7 +119,7 @@
     {
       "name": "mise",
       "overlay": "overlays/30-mise.nix",
-      "current_version": "2026.12.1",
+      "current_version": "2026.12.2",
       "check": {
         "method": "github-release",
         "repo": "jdx/mise"
@@ -179,8 +179,8 @@
     {
       "name": "hey-cli",
       "overlay": "overlays/94-hey-cli.nix",
-      "current_version": "0-unstable-2026-11-26",
-      "current_rev": "8e558a5300a55434dad1ecd901d63753e11af03e",
+      "current_version": "0-unstable-2026-12-03",
+      "current_rev": "23c9707fba2902b06b6efed5529ce19a60a90d46",
       "check": {
         "method": "github-commits",
         "repo": "basecamp/hey-cli",
