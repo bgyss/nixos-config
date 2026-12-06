@@ -6,25 +6,25 @@ final: prev:
 let
   inherit (prev) fetchurl lib stdenv;
 
-  version = "0.17.2";
+  version = "0.18.1";
   base = "https://github.com/Dicklesworthstone/destructive_command_guard/releases/download/v${version}";
 
   versions = {
     "aarch64-darwin" = {
       url = "${base}/dcg-aarch64-apple-darwin.tar.xz";
-      sha256 = "sha256-TDNUYAvuqZCWInsP91rdc6OjOn/Ao95KoEhTUC4+kJM=";
+      sha256 = "sha256-NS8kE4BsE2G4hZ+Q1NhR/SO/kAAfMqHEmiPcM+wfAqs=";
     };
     "x86_64-darwin" = {
       url = "${base}/dcg-x86_64-apple-darwin.tar.xz";
-      sha256 = "sha256-i6KP5nMEHaq4+60N/BLQ/GJptiTal5c+pR0kt2V2dT4=";
+      sha256 = "sha256-j1zj1y1sggW6KTQYZ78gP+I9bR9Hp5a2r5/6O6mWgGg=";
     };
     "aarch64-linux" = {
       url = "${base}/dcg-aarch64-unknown-linux-gnu.tar.xz";
-      sha256 = "sha256-HNWYkut8lUECaXmxjR1kzUxi+ckjs+t80Qb3UF/idiA=";
+      sha256 = "sha256-N/XYPvvMJwv22c9mGaL84s/XbBr3Ehxb7HX2v9jHczs=";
     };
     "x86_64-linux" = {
       url = "${base}/dcg-x86_64-unknown-linux-musl.tar.xz";
-      sha256 = "sha256-w5PU1WuMSB3qOEVuT4gptLtWPG9vtUFFc3SsS+mSjbQ=";
+      sha256 = "sha256-7wZ99GB/Or/S2kZ6KASLjaapF5D0rZtRuflcFKcK1To=";
     };
   };
 
