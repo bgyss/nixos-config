@@ -256,8 +256,14 @@ in
                   run = "move-node-to-workspace 1";
                 }
                 {
+                  # Rex disables its AX titlebar buttons, which trips AeroSpace's
+                  # dialog heuristic and floats new windows; force tiling until
+                  # upstream special-cases it (nikitabobko/AeroSpace#2427).
                   "if".app-id = "com.superlogical.rex";
-                  run = "move-node-to-workspace 1";
+                  run = [
+                    "layout tiling"
+                    "move-node-to-workspace 1"
+                  ];
                 }
                 {
                   "if".app-id = "com.hey.app.desktop";
