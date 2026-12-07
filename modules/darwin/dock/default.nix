@@ -54,9 +54,24 @@ in
         entry:
         "sudo -u ${config.system.primaryUser} ${dockutil} --no-restart --add '${normalize entry.path}' --section ${entry.section} ${entry.options}\n"
       ) cfg.entries;
+      # Desired Dock contents (normalized, in order) for the no-op check below.
+      desiredList = concatMapStrings (entry: "${normalize entry.path}\n") cfg.entries;
     in
     {
       system.activationScripts.postActivation.text = ''
+        # Skip the destructive reset when the Dock already matches. Wiping the
+        # Dock and restarting it every rebuild splits a *running* app (e.g.
+        # Discord, which self-updates in place) into two tiles: the re-added
+        # pinned tile and a separate tile for the running process.
+        desired=$(cat <<'DOCK_EOF'
+        ${desiredList}DOCK_EOF
+        )
+        current=$(sudo -u ${config.system.primaryUser} ${dockutil} --list \
+          | cut -f2 | sed -e 's|^file://||' -e 's|%20| |g' \
+          | sed -e 's|/$||')
+        if [ "$(printf '%s\n' "$desired" | sed -e 's/^ *//' -e 's|/$||')" = "$current" ]; then
+          echo >&2 "Dock already matches configuration; leaving it untouched."
+        else
         echo >&2 "Setting up the Dock (declarative reset)..."
         echo >&2 "Removing all existing Dock items."
         sudo -u ${config.system.primaryUser} ${dockutil} --no-restart --remove all || true
@@ -73,6 +88,7 @@ in
         sudo -u ${config.system.primaryUser} ${dockutil} --no-restart --remove all || true
         ${createEntries}
         sudo -u ${config.system.primaryUser} killall Dock || true
+        fi
       '';
     }
   );
