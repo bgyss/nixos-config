@@ -443,7 +443,10 @@ in
     { path = "/System/Applications/Messages.app/"; }
     { path = "/Applications/Rex.app/"; }
     { path = "/Applications/Slack.app/"; }
-    { path = "/Applications/Discord.app/"; }
+    # Discord is deliberately not pinned: /Applications/Discord.app is a small
+    # launcher that starts the real app from a versioned copy under
+    # ~/Library/Application Support/discord/app-*/, so a pinned tile always
+    # gets a second, separate tile while Discord runs.
     { path = "/Applications/HEY.app/"; }
     { path = "/Applications/Notion.app/"; }
     { path = "/Applications/Devin.app/"; }

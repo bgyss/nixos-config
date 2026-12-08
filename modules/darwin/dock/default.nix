@@ -59,10 +59,8 @@ in
     in
     {
       system.activationScripts.postActivation.text = ''
-        # Skip the destructive reset when the Dock already matches. Wiping the
-        # Dock and restarting it every rebuild splits a *running* app (e.g.
-        # Discord, which self-updates in place) into two tiles: the re-added
-        # pinned tile and a separate tile for the running process.
+        # Skip the destructive reset when the Dock already matches, so an
+        # unchanged config doesn't wipe and restart the Dock on every rebuild.
         desired=$(cat <<'DOCK_EOF'
         ${desiredList}DOCK_EOF
         )
