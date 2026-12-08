@@ -56,7 +56,10 @@ switches the live system):
 
 1. `activate <sha>` — `sudo darwin-rebuild switch --flake git+file://...?rev=<sha>`.
 2. `scripts/post-activate-health.sh` — package-version and launchd-agent assertions
-   (`overlays/health-checks.json`).
+   (`overlays/health-checks.json`), plus warn-only `warn_checks[]` (currently: the AeroSpace
+   server answers, since a new store path drops its Accessibility grant). A failing warn
+   check prints `WARN:`, never triggers a rollback, and sends an "action needed" notification
+   after an otherwise healthy activation.
 3. **On health-check failure**: `rollback` (to the immediately-previous generation), record a
    `frozen` entry keyed `revision-<sha>` in `overlays/quarantine.json`, and send a failure
    notification. This is deliberately **not** escalated to Claude — after a multi-package bump
@@ -93,7 +96,8 @@ Per the design spec, "you should hear from this system roughly never." Concretel
   below). It records "activated `<sha>`, healthy" on every silent success.
 - Notifications *do* fire for: a package newly promoted to `frozen`, a Claude-authored repair
   landing (review it — `git log -p`), a build failure, a health-check failure + rollback, a
-  revision-level `frozen` entry, and **a speculative unpin probe that passed** ("pin(s) can be
+  revision-level `frozen` entry, a failing warn-only health check ("action needed"), and
+  **a speculative unpin probe that passed** ("pin(s) can be
   lifted", details in `logs/unpin-verified`).
 - That last one is the only notification that is *good* news, and it exists because nothing
   else in the pipeline acts on it: `prepare` deliberately will not rewrite `flake.nix` or

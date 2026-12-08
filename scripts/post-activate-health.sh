@@ -146,6 +146,45 @@ while read -r label; do
   fi
 done < <(jq -r '.agents[]?' "$ASSERTIONS")
 
+# ── Warn-only checks ──────────────────────────────────────────────────────
+# Things that can break after an activation but that a rollback would not
+# fix, so they must never fail the check. Canonical case: AeroSpace's macOS
+# Accessibility grant is keyed to its nix store path, so any rebuild that
+# moves the path leaves the server running but refusing connections until
+# the user re-grants it by hand. Each failure prints a `WARN:` line, which
+# scheduled-check turns into a notification. Retries give a just-restarted
+# launchd agent time to come up.
+while IFS= read -r row; do
+  [[ -z "$row" ]] && continue
+  name="$(jq -r '.name // ""' <<<"$row")"
+  cmd="$(jq -r '.command // ""' <<<"$row")"
+  tmo="$(jq -r '.timeout // 10' <<<"$row")"
+  attempts="$(jq -r '.attempts // 1' <<<"$row")"
+  interval="$(jq -r '.interval // 3' <<<"$row")"
+  hint="$(jq -r '.hint // "check failed"' <<<"$row")"
+  [[ -z "$name" || -z "$cmd" ]] && continue
+
+  binname="${cmd%%[[:space:]]*}"
+  if resolved="$(resolve_bin "$binname")"; then
+    if [[ "$cmd" == *[[:space:]]* ]]; then
+      cmd="$resolved ${cmd#*[[:space:]]}"
+    else
+      cmd="$resolved"
+    fi
+  fi
+
+  ok=0 out=""
+  for ((i = 1; i <= attempts; i++)); do
+    if out="$(timeout "$tmo" bash -c "$cmd" 2>&1)"; then ok=1; break; fi
+    (( i < attempts )) && sleep "$interval"
+  done
+  if [[ $ok -eq 1 ]]; then
+    echo "OK: $name"
+  else
+    echo "WARN: $name — $hint (last output: $(printf '%s' "$out" | head -1))"
+  fi
+done < <(jq -c '.warn_checks[]?' "$ASSERTIONS")
+
 if [[ $failures -gt 0 ]]; then
   echo "FAILED: $failures health assertion(s)" >&2
   exit 1

@@ -100,5 +100,15 @@
   ],
   "agents": [
     "org.nixos.nixos-auto-update"
+  ],
+  "warn_checks": [
+    {
+      "name": "aerospace-server",
+      "command": "aerospace list-workspaces --focused",
+      "timeout": 10,
+      "attempts": 5,
+      "interval": 3,
+      "hint": "AeroSpace server not responding; its Accessibility grant was likely dropped by a new nix store path. Re-grant it in System Settings > Privacy & Security > Accessibility, then: launchctl kickstart -k gui/$(id -u)/org.nix-community.home.aerospace"
+    }
   ]
 }

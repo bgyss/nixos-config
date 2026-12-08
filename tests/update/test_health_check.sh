@@ -118,4 +118,24 @@ while read -r p; do
 done < <(jq -r '.packages[].name' "$REPO/overlays/updates.json")
 [[ -z "$missing" ]] || fail "packages with no health assertion:$missing"
 
+# --- warn_checks: a failing one WARNs but never fails the gate ----------
+printf '#!/usr/bin/env bash\nexit 1\n' > "$STUB/deadserver"; chmod +x "$STUB/deadserver"
+run_health '{"assertions":[],"agents":[],"warn_checks":[{"name":"demo-server","command":"deadserver ping","attempts":2,"interval":0,"hint":"re-grant it"}]}' \
+  || { cat "$TMP/out"; fail "failing warn_check failed the health gate"; }
+grep -q "^WARN: demo-server — re-grant it" "$TMP/out" || { cat "$TMP/out"; fail "no WARN line for failing warn_check"; }
+grep -q "health: all assertions passed" "$TMP/out" || fail "warn_check suppressed the pass line"
+
+# --- warn_checks: a passing one prints OK and no WARN --------------------
+run_health '{"assertions":[],"agents":[],"warn_checks":[{"name":"demo-server","command":"demo --version"}]}' \
+  || { cat "$TMP/out"; fail "passing warn_check failed"; }
+grep -q "OK: demo-server" "$TMP/out" || fail "no OK line for passing warn_check"
+grep -q "^WARN:" "$TMP/out" && fail "passing warn_check printed WARN"
+
+# --- warn_checks: retries let a slow-starting server come up -------------
+printf '#!/usr/bin/env bash\nf="%s/flaky.count"; n=$(( $(cat "$f" 2>/dev/null || echo 0) + 1 )); echo $n > "$f"; [[ $n -ge 2 ]]\n' "$TMP" > "$STUB/flaky"
+chmod +x "$STUB/flaky"
+run_health '{"assertions":[],"agents":[],"warn_checks":[{"name":"flaky","command":"flaky","attempts":3,"interval":0}]}' \
+  || fail "flaky warn_check failed the gate"
+grep -q "OK: flaky" "$TMP/out" || { cat "$TMP/out"; fail "retry did not recover a slow-starting check"; }
+
 echo "PASS: test_health_check"

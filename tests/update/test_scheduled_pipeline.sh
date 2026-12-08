@@ -357,6 +357,20 @@ grep -qi "roll" "$d/notify.log" || { cat "$d/notify.log"; fail "case7: no rollba
 grep -q "escalate" "$d/order.log" && fail "case7: a revision-level health failure must not be escalated"
 rm -rf "$d" "$s"
 
+# === Case 7b: --activate-only healthy with WARN -> notify, still sync =====
+d="$(setup nothing)"; s="$(stubs "$d" ok)"
+sha="$(git -C "$d" rev-parse HEAD)"
+printf '#!/usr/bin/env bash\necho health >> "%s/order.log"\necho "WARN: aerospace-server — re-grant Accessibility"\nexit 0\n' "$d" \
+  > "$d/scripts/post-activate-health.sh"
+chmod +x "$d/scripts/post-activate-health.sh"
+run "$d" "$s" --activate-only "$sha" && rc=0 || rc=$?
+[[ $rc -eq 0 ]] || { cat "$d/run.log"; fail "case7b: a WARN must not fail activation, got $rc"; }
+order="$(tr '\n' ' ' < "$d/order.log")"
+[[ "$order" == *"activate health sync"* ]] || fail "case7b: wrong order: $order"
+grep -q "rollback" "$d/order.log" && fail "case7b: rolled back on a warn-only check"
+grep -q "aerospace-server" "$d/notify.log" 2>/dev/null || { cat "$d/notify.log" 2>/dev/null; fail "case7b: no notification for WARN"; }
+rm -rf "$d" "$s"
+
 # === Case 8: --activate-only with a missing sha fails cleanly ==============
 d="$(setup nothing)"; s="$(stubs "$d" ok)"
 run "$d" "$s" --activate-only && rc=0 || rc=$?

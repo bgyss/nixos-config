@@ -212,6 +212,16 @@ run_activate_only() {
   "$FLAKE_DIR/scripts/sync-to-public.sh" >>"$RUN_LOG" 2>&1 \
     || echo "scheduled-check: public mirror sync failed — see $RUN_LOG" >>"$RUN_LOG"
 
+  # Warn-only health checks (e.g. AeroSpace lost its Accessibility grant)
+  # passed the gate but need a human. They are the one exception to silent
+  # success, because otherwise nothing would surface them.
+  local warnings
+  warnings="$(grep '^WARN:' "$health_log" || true)"
+  if [[ -n "$warnings" ]]; then
+    printf '%s\n' "$warnings" >>"$RUN_LOG"
+    notify "nixos-config: action needed" "$(printf '%s' "$warnings" | head -1 | cut -c7-)"
+  fi
+
   # Silent on success (spec §2 "Notification policy") — the run log still
   # records the event so it stays traceable without interrupting the user.
   echo "scheduled-check: activated ${sha:0:7}, healthy" >>"$RUN_LOG"
