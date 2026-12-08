@@ -2,23 +2,15 @@
   description = "Starter Configuration for MacOS and NixOS";
 
   inputs = {
-    # Pinned to commit before libxml2 CVE patches that cause OOM in patch utility
-    # See: CVE-2026-0989/0990/0992 patches cause patch to run out of memory
-    # TODO: Unpin when upstream fixes the patch OOM issue
-    nixpkgs.url = "github:NixOS/nixpkgs/af45a5c7362bcf6585aff1ffd1de09663cce80c8";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
-    # Pinned to last commit before services-modular added lib/services/lib.nix
-    # dependency that doesn't exist in the pinned nixpkgs (af45a5c)
-    home-manager.url = "github:nix-community/home-manager/9ce9f7f";
+    home-manager.url = "github:nix-community/home-manager/master";
     emacs-overlay = {
       url = "github:dustinlyons/emacs-overlay/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Pinned to the release branch matching the pinned nixpkgs (26.05).
-    # nix-darwin master rolled over to 26.11 and enforces a branch/nixpkgs
-    # release match, so `master` no longer works with the 26.05 nixpkgs pin.
     darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:LnL7/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew = {

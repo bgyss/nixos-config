@@ -2,45 +2,6 @@
   "comment": "Machine-written quarantine ledger. See docs/superpowers/specs/2026-07-25-self-healing-updates-design.md §2. Do not hand-edit while the daily pipeline may be running; use scripts/quarantine.sh.",
   "entries": [
     {
-      "name": "nixpkgs",
-      "kind": "input",
-      "blocked_version": "unpin:nixpkgs@7687e73 home-manager@84b10ba darwin@1722c66",
-      "known_good_version": "af45a5c7362bcf6585aff1ffd1de09663cce80c8",
-      "first_failed": "2026-12-01T17:18:09Z",
-      "last_attempt": "2026-12-01T17:18:09Z",
-      "attempts": 1,
-      "phase": "verified",
-      "fingerprint": "unpin-verified",
-      "error_excerpt": "verified together with nixpkgs home-manager darwin; nixpkgs af45a5c7362bcf6585aff1ffd1de09663cce80c8 -> 7687e73ff4391c39d61e37f5628756e47bfb0cdf; home-manager 9ce9f7f128c5834bb71a4f5c62232187371379b6 -> 84b10ba48b25ae0e8a87867684e5f025f550db58; darwin c3e90c89649b07d1a96e4b9dd6cd0d6e44b91a74 -> 1722c669c27ac41528d73e4933f4bbede026f34b; ",
-      "retry_policy": "retry-after:168"
-    },
-    {
-      "name": "home-manager",
-      "kind": "input",
-      "blocked_version": "unpin:nixpkgs@7687e73 home-manager@84b10ba darwin@1722c66",
-      "known_good_version": "9ce9f7f",
-      "first_failed": "2026-12-01T17:18:09Z",
-      "last_attempt": "2026-12-01T17:18:09Z",
-      "attempts": 1,
-      "phase": "verified",
-      "fingerprint": "unpin-verified",
-      "error_excerpt": "verified together with nixpkgs home-manager darwin; nixpkgs af45a5c7362bcf6585aff1ffd1de09663cce80c8 -> 7687e73ff4391c39d61e37f5628756e47bfb0cdf; home-manager 9ce9f7f128c5834bb71a4f5c62232187371379b6 -> 84b10ba48b25ae0e8a87867684e5f025f550db58; darwin c3e90c89649b07d1a96e4b9dd6cd0d6e44b91a74 -> 1722c669c27ac41528d73e4933f4bbede026f34b; ",
-      "retry_policy": "retry-after:168"
-    },
-    {
-      "name": "darwin",
-      "kind": "input",
-      "blocked_version": "unpin:nixpkgs@7687e73 home-manager@84b10ba darwin@1722c66",
-      "known_good_version": "nix-darwin-26.05",
-      "first_failed": "2026-12-01T17:18:09Z",
-      "last_attempt": "2026-12-01T17:18:09Z",
-      "attempts": 1,
-      "phase": "verified",
-      "fingerprint": "unpin-verified",
-      "error_excerpt": "verified together with nixpkgs home-manager darwin; nixpkgs af45a5c7362bcf6585aff1ffd1de09663cce80c8 -> 7687e73ff4391c39d61e37f5628756e47bfb0cdf; home-manager 9ce9f7f128c5834bb71a4f5c62232187371379b6 -> 84b10ba48b25ae0e8a87867684e5f025f550db58; darwin c3e90c89649b07d1a96e4b9dd6cd0d6e44b91a74 -> 1722c669c27ac41528d73e4933f4bbede026f34b; ",
-      "retry_policy": "retry-after:168"
-    },
-    {
       "name": "llama-cpp",
       "kind": "overlay",
       "blocked_version": "12963",
