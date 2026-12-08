@@ -443,10 +443,16 @@ in
     { path = "/System/Applications/Messages.app/"; }
     { path = "/Applications/Rex.app/"; }
     { path = "/Applications/Slack.app/"; }
-    # Discord is deliberately not pinned: /Applications/Discord.app is a small
-    # launcher that starts the real app from a versioned copy under
-    # ~/Library/Application Support/discord/app-*/, so a pinned tile always
-    # gets a second, separate tile while Discord runs.
+    # /Applications/Discord.app is only a launcher that starts the real app
+    # from ~/Library/Application Support/discord/app-<version>/; the dock
+    # module keeps this tile pointed at the running copy so there's one icon.
+    {
+      path = "/Applications/Discord.app/";
+      label = "Discord";
+      runningPathPattern = "${
+        config.users.users.${user}.home
+      }/Library/Application Support/discord/app-[^/]+/Discord\\.app";
+    }
     { path = "/Applications/HEY.app/"; }
     { path = "/Applications/Notion.app/"; }
     { path = "/Applications/Devin.app/"; }
