@@ -194,7 +194,6 @@ step manually.
 - `81-python-disable-checks.nix` — cocotb-on-Darwin build fix (python314)
 - `90-svg-term-cli.nix` — npm package with vendored lock file
 - `92-lmstudio.nix` — macOS codesign workaround
-- `93-direnv.nix` — CGO build fix
 
 ---
 

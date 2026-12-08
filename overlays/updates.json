@@ -304,10 +304,6 @@
       "reason": "tracks go_1_27 from nixpkgs-master (see modules/shared/default.nix masterPkgs), not independently version-pinned — floats with the existing nixpkgs-master cadence"
     },
     {
-      "file": "93-direnv.nix",
-      "reason": "CGO build fix, not version-pinned"
-    },
-    {
       "file": "05-permit-marked-packages.nix",
       "reason": "meta un-gate for lmstudio/wkhtmltopdf replacing global allowBroken/allowUnsupportedSystem (F10), not version-pinned"
     },
