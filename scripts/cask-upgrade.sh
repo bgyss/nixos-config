@@ -24,10 +24,13 @@ source "$SCRIPT_DIR/update-notify.sh"
 
 BREW="${BREW:-/opt/homebrew/bin/brew}"
 LOG="${CASK_UPGRADE_LOG:-$SCRIPT_DIR/../logs/cask-upgrade.log}"
-# Casks that need an interactive sudo prompt (privileged helper tools), which
-# an unattended job can never answer.
-SKIP="${CASK_UPGRADE_SKIP:-docker-desktop}"
-TMO="${CASK_UPGRADE_TIMEOUT:-900}"
+# Casks that need an interactive sudo prompt (privileged helper tools / launchd
+# services), which an unattended job can never answer: the upgrade just hangs
+# until the timeout. spotify and visual-studio-code also update themselves and
+# were already newer than Homebrew's record when this list was written. To
+# upgrade one by hand: `brew upgrade --cask <name>` in a terminal.
+SKIP="${CASK_UPGRADE_SKIP:-docker-desktop spotify visual-studio-code}"
+TMO="${CASK_UPGRADE_TIMEOUT:-300}"
 
 mkdir -p "$(dirname "$LOG")"
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >>"$LOG"; }
