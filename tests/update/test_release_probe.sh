@@ -61,5 +61,13 @@ grep 'example.com' "$STUB_LOG" | grep -q 'Authorization' && fail "token leaked t
   github_api repos/a/b/releases/latest >/dev/null 2>&1 || true )
 grep -q 'Authorization' "$STUB_LOG" && fail "Authorization header sent without a token"
 
+# Redirects must be followed: a renamed repo (zhaofengli-wip/nix-homebrew ->
+# zhaofengli/nix-homebrew) answers its old name with a 301, and without -L the
+# probe silently saw "no commit" and never updated that input again.
+( export PATH="$stub:$PATH"; : > "$STUB_LOG"
+  source "$REPO/scripts/github-api.sh"
+  github_api repos/old/name/commits/HEAD >/dev/null 2>&1 || true )
+grep -q -E -- '(^| )-[a-zA-Z]*L[a-zA-Z]* |--location' "$STUB_LOG" || fail "github_api does not follow redirects (renamed repos go silent)"
+
 rm -rf "$work"
 echo "PASS: test_release_probe"

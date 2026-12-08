@@ -151,6 +151,41 @@
   # environment-independence (see the ssh-key/aws-credentials paths above).
   # `nix` itself is still invoked by absolute store path, same as the emacs
   # agent does for `pkgs.emacs`.
+  # Weekly Homebrew cask upgrade, kept out of `homebrew.onActivation.upgrade`
+  # (see the comment there): scripts/cask-upgrade.sh upgrades each outdated
+  # cask on its own, so one failing cask can't abort a rebuild or its siblings.
+  # Silent unless a cask fails; log at logs/cask-upgrade.log. A missed run
+  # (Mac asleep Sunday 10:30) fires on the next wake.
+  launchd.user.agents.cask-upgrade = {
+    script = ''
+      exec /bin/bash /Users/${user}/nixos-config/scripts/cask-upgrade.sh
+    '';
+    serviceConfig = {
+      RunAtLoad = false;
+      StartCalendarInterval = [
+        {
+          Weekday = 0;
+          Hour = 10;
+          Minute = 30;
+        }
+      ];
+      StandardErrorPath = "/Users/${user}/nixos-config/logs/cask-upgrade.err.log";
+      StandardOutPath = "/Users/${user}/nixos-config/logs/cask-upgrade.out.log";
+    };
+    # Same explicit PATH as the update agent: launchd expands no variables, and
+    # `timeout` (coreutils) lives in the nix profile.
+    path = [
+      "/Users/${user}/.nix-profile/bin"
+      "/run/current-system/sw/bin"
+      "/opt/homebrew/bin"
+      "/usr/local/bin"
+      "/usr/bin"
+      "/bin"
+      "/usr/sbin"
+      "/sbin"
+    ];
+  };
+
   launchd.user.agents.nixos-auto-update = {
     script = ''
       set -uo pipefail

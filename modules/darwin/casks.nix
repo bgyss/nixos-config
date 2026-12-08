@@ -27,6 +27,7 @@ _:
   # Productivity Tools
   "figma"
   "obsidian"
+  "libreoffice" # was a stale hand-installed 24.8; kept current by the weekly cask-upgrade agent
 
   # Communication Tools
   "discord"

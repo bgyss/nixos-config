@@ -12,6 +12,10 @@
 # https://api.github.com/ requests, never to downloads or other hosts, and is
 # never printed or logged. No token -> unauthenticated, exactly as before.
 #
+# Redirects are followed (-L): a renamed or transferred repo answers its old
+# name with a 301, and without -L the probe saw no body and silently treated
+# the input as "not moved" (nix-homebrew sat 20 weeks behind this way).
+#
 # Usage: github_api <path-or-url> [extra curl args]   (prints the body)
 #        e.g. github_api repos/tmux/tmux/releases/latest
 
@@ -33,7 +37,7 @@ github_api() {
   local target="$1"; shift
   local url="$target"
   [[ "$url" == http* ]] || url="https://api.github.com/${target#/}"
-  local -a args=(-sf --max-time 15 -H 'Accept: application/vnd.github+json')
+  local -a args=(-sfL --max-time 15 -H 'Accept: application/vnd.github+json')
   if [[ "$url" == https://api.github.com/* ]]; then
     local t
     if t="$(_gh_token)"; then args+=(-H "Authorization: Bearer $t"); fi
