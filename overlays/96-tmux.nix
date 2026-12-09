@@ -2,12 +2,12 @@
 # supersedes 3.6b) ahead of the next nixpkgs bump.
 final: prev: {
   tmux = prev.tmux.overrideAttrs (old: {
-    version = "3.8";
+    version = "3.8a";
     src = prev.fetchFromGitHub {
       owner = "tmux";
       repo = "tmux";
-      tag = "3.8";
-      hash = "sha256-pv2wlr3coo+E0pfpb58giJJQn9PGgMFqtVA6nk+9JdE=";
+      tag = "3.8a";
+      hash = "sha256-mRgO/v2xjkkzmH5PjkQXJ3yjW4JzDM7ocHID/O/1cM8=";
     };
     # The NULL-deref control-mode fix nixpkgs backports onto 3.6a is
     # already part of the 3.7 release; nothing to patch on top.

@@ -17,23 +17,23 @@ let
     stdenvNoCC
     ;
 
-  version = "2026.12.5";
+  version = "2026.12.6";
   sources = {
     "aarch64-darwin" = {
       url = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-macos-arm64.tar.gz";
-      hash = "sha256-nO9E/p6llBpjdOGJzs/IBcABfd+HH+oTi7Dm9ljjl4o=";
+      hash = "sha256-bSJ7sQWhawHUpgs8kcKp5leHZX2++zDFVptmVI0GTlE=";
     };
     "x86_64-darwin" = {
       url = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-macos-x64.tar.gz";
-      hash = "sha256-VC9+ssnSW2aJW7GdLIhfoK9OSktZni1QBSLla/iaOsA=";
+      hash = "sha256-BItveFjGbvwdhikRBFot9R36ovKxP4+9t931r3UGqdk=";
     };
     "aarch64-linux" = {
       url = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-linux-arm64.tar.gz";
-      hash = "sha256-AdY12pAfYjDg0v22sXPVOeepT5qxxUyKtnZSOwCYiYU=";
+      hash = "sha256-uf60ktl/AAXLJsbzvkp/IXzRSTe+bT6uEhQlThzyqLY=";
     };
     "x86_64-linux" = {
       url = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-linux-x64.tar.gz";
-      hash = "sha256-X7GFLVMHNkSmAk7ascuXQLcfTthP2kAutgXyDi7MDbM=";
+      hash = "sha256-BztXTvlqEFzjawp8/XFPXyAwtNpmOaUYngjPldMjd6g=";
     };
   };
 
