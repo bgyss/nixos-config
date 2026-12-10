@@ -3,7 +3,7 @@
     {
       "name": "claude-code",
       "overlay": "overlays/41-claude-code.nix",
-      "current_version": "2.1.340",
+      "current_version": "2.1.341",
       "check": {
         "method": "github-release",
         "repo": "anthropics/claude-code"
@@ -56,7 +56,7 @@
     {
       "name": "trailbase",
       "overlay": "overlays/50-trailbase.nix",
-      "current_version": "0.37.4",
+      "current_version": "0.37.5",
       "check": {
         "method": "github-release",
         "repo": "trailbaseio/trailbase"
@@ -103,7 +103,7 @@
     {
       "name": "uv",
       "overlay": "overlays/25-uv.nix",
-      "current_version": "0.13.13",
+      "current_version": "0.13.14",
       "check": {
         "method": "github-release",
         "repo": "astral-sh/uv"
@@ -179,8 +179,8 @@
     {
       "name": "hey-cli",
       "overlay": "overlays/94-hey-cli.nix",
-      "current_version": "0-unstable-2026-12-03",
-      "current_rev": "23c9707fba2902b06b6efed5529ce19a60a90d46",
+      "current_version": "0-unstable-2026-12-10",
+      "current_rev": "5bb78f7c3c47bffc444f6da4e11b2ba244eee5a7",
       "check": {
         "method": "github-commits",
         "repo": "basecamp/hey-cli",
@@ -231,7 +231,7 @@
     {
       "name": "aws-cdk-cli",
       "overlay": "overlays/95-aws-cdk-cli.nix",
-      "current_version": "2.1149.0",
+      "current_version": "2.1150.0",
       "check": {
         "method": "npm",
         "package": "aws-cdk"

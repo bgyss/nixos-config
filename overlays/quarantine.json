@@ -2,16 +2,34 @@
   "comment": "Machine-written quarantine ledger. See docs/superpowers/specs/2026-07-25-self-healing-updates-design.md §2. Do not hand-edit while the daily pipeline may be running; use scripts/quarantine.sh.",
   "entries": [
     {
-      "name": "llama-cpp",
+      "name": "aerospace",
       "kind": "overlay",
-      "blocked_version": "12963",
-      "known_good_version": "12292",
-      "first_failed": "2026-12-03T17:03:31Z",
-      "last_attempt": "2026-12-03T17:03:31Z",
+      "blocked_version": "0.22.0-Beta",
+      "known_good_version": "0.21.3-Beta",
+      "first_failed": "2026-12-10T17:02:56Z",
+      "last_attempt": "2026-12-10T17:02:56Z",
       "attempts": 1,
       "phase": "package-build",
       "fingerprint": "unclassified",
-      "error_excerpt": "-- llama-cpp: 12292 -> 12963\n  hash -> sha256-bg7zWuftaKw5xXGBTXRHoH+VXBPh+OZDalavV4G8TKI=\n  could not resolve npmDepsHash for llama-cpp from the build error",
+      "error_excerpt": "-- aerospace: 0.21.3-Beta -> 0.22.0-Beta\n  verification build failed:\n       Output paths:\n         <store>/aerospace-0.22.0-Beta\n       Last 25 log lines:\n       >   list-monitors                   Print monitors that satisfy conditions\n       >   list-windows                    Print windows that satisfy conditions\n       >   list-workspaces                 Print workspaces that satisfy conditions\n       >   macos-native-fullscreen         Toggle macOS fullscreen for the focused window\n       >   macos-native-minimize           Minimize focused window\n       >   mode                            Activate the specified binding mode\n       >   move                            Move the focused window in the given direction\n       >   move-mouse                      Move mouse to the requested position\n       >   move-node-to-monitor            Move window to monitor targeted by relative direction, by order, or by pattern\n       >   move-node-to-workspace          Move the focused window to the specified workspace\n       >   move-workspace-to-monitor       Move workspace to monitor targeted by relative direction, by order, or by pattern.\n       >   reload-config                   Reload currently active config\n       >   resize                          Resize the focused window\n       >   run-callback                    Run AeroSpace config callbacks on demand\n       >   split                           Split focused window\n       >   subscribe                       Subscribe to AeroSpace events and receive notifications via socket\n       >   summon-workspace                Move the requested workspace to the focused monitor.\n       >   swap                            Swaps the focused window with another window.\n       >   test                            Condition evaluation utility\n       >   test-not                        Negative condition evaluation utility\n       >   trigger-binding                 Trigger AeroSpace binding as if it was pressed by user\n       >   t",
+      "retry_policy": "next-version-only",
+      "escalation": {
+        "status": "stalled",
+        "verdict": "no verdict.json produced (claude exited 1) — session likely stalled rather than reached a real diagnosis",
+        "at": "2026-12-10T17:10:52Z"
+      }
+    },
+    {
+      "name": "llama-cpp",
+      "kind": "overlay",
+      "blocked_version": "13146",
+      "known_good_version": "12292",
+      "first_failed": "2026-12-10T17:10:42Z",
+      "last_attempt": "2026-12-10T17:10:42Z",
+      "attempts": 1,
+      "phase": "package-build",
+      "fingerprint": "unclassified",
+      "error_excerpt": "-- llama-cpp: 12292 -> 13146\n  hash -> sha256-qS2FPnbchs70AZTg68l7zBq1yZw8OutumhmA3pQkjB4=\n  could not resolve npmDepsHash for llama-cpp from the build error",
       "retry_policy": "next-version-only",
       "escalation": {
         "status": "gave-up",
