@@ -228,6 +228,10 @@ in
             enable = true;
             launchd.enable = true;
             settings = {
+              # v2: persistent-workspaces is explicit instead of inferred from bindings.
+              config-version = 2;
+              persistent-workspaces = map toString (lib.range 1 9) ++ map lib.toUpper extraWorkspaceLetters;
+
               gaps = {
                 inner.horizontal = 8;
                 inner.vertical = 8;
