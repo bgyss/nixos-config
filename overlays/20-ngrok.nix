@@ -12,34 +12,34 @@ let
 
   versions = {
     "linux-386" = {
-      version = "3.39.13";
+      version = "3.39.14";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-386.tgz";
-      sha256 = "sha256-2smllKzQ1kJJWxCNHrBltTFAMRrb/yhK5K+jPkg4IUw=";
+      sha256 = "sha256-hvD9LiQEE4eOQFo/U9WR/fpjSjwi+hghT0VqDYuaaqQ=";
     };
     "linux-amd64" = {
-      version = "3.39.13";
+      version = "3.39.14";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz";
-      sha256 = "sha256-Iz4GR4SZE+ZAQVDB6cXk8xwTaK7+4zCVjQONev7Ljy4=";
+      sha256 = "sha256-Ue1+YkMgRcYJeoSjv8Wmx6bN3n9t6hT6/bF1NLMkmbU=";
     };
     "linux-arm" = {
-      version = "3.39.13";
+      version = "3.39.14";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm.tgz";
-      sha256 = "sha256-VdcScQDU6yEdYkmlPB8BuzUyQeK+P/C5ezBPLpz01SE=";
+      sha256 = "sha256-7Hdmf+TkMYFtiBSxkiY72AUF+EsU0hdP/N/QNUCG3Co=";
     };
     "linux-arm64" = {
-      version = "3.39.13";
+      version = "3.39.14";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm64.tgz";
-      sha256 = "sha256-+0HujyUZafbjme8DEi95GuU3FV39msTAuvEIrKlcF9c=";
+      sha256 = "sha256-1mDhsxD8ty4Oe+zkxPFFmiqVYoExwAzjFZnt6kg0NGs=";
     };
     "darwin-amd64" = {
-      version = "3.39.13";
+      version = "3.39.14";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-darwin-amd64.zip";
-      sha256 = "sha256-sOyHhjFf1B5NpJCqiM94aPVU736ihztDXOlx0Clhwak=";
+      sha256 = "sha256-iKt7TKEZxqgMtpFiO5s8Y2kGv0ipCWv12cGrNMCDr0U=";
     };
     "darwin-arm64" = {
-      version = "3.39.13";
+      version = "3.39.14";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-darwin-arm64.zip";
-      sha256 = "sha256-UUlnSAVGuWjofp7Efv1RPOUBLhEACVf5aWoFxzsFuQg=";
+      sha256 = "sha256-z5SWJVguQKmzO/GK85bP3qselbH8Akbb/lREfgH5er8=";
     };
   };
 

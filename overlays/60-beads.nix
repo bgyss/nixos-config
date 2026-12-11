@@ -10,12 +10,12 @@ let
     sqlite
     icu
     ;
-  version = "1.3.4";
+  version = "1.4.0";
   src = fetchFromGitHub {
     owner = "gastownhall";
     repo = "beads";
     rev = "v${version}";
-    hash = "sha256-nfPAhOrqmEMHHmkrLzxFHbldeUrRRyJiPYtwOVoC6ao=";
+    hash = "sha256-dKmS7r0yerq1fa6VSurdg9tTj+e+GkpM4kUP9UY0NY8=";
   };
 in
 {
@@ -25,7 +25,7 @@ in
 
     subPackages = [ "cmd/bd" ];
     modRoot = ".";
-    vendorHash = "sha256-nSOmq+SQ5d2rtS1XwetSN8i9rxlqlECgeofPKf0PjW0=";
+    vendorHash = "sha256-EKJ2KKjy4g/guiLqg3eBThklPtzQauyY7ohr2SupBSA=";
 
     buildInputs = [
       sqlite

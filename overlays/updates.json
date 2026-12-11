@@ -3,7 +3,7 @@
     {
       "name": "claude-code",
       "overlay": "overlays/41-claude-code.nix",
-      "current_version": "2.1.341",
+      "current_version": "2.1.345",
       "check": {
         "method": "github-release",
         "repo": "anthropics/claude-code"
@@ -19,7 +19,7 @@
     {
       "name": "codex-openai",
       "overlay": "overlays/40-codex-openai.nix",
-      "current_version": "0.175.0",
+      "current_version": "0.177.1",
       "check": {
         "method": "github-release",
         "repo": "openai/codex",
@@ -36,7 +36,7 @@
     {
       "name": "aerospace",
       "overlay": "overlays/42-aerospace.nix",
-      "current_version": "0.21.3-Beta",
+      "current_version": "0.22.1-Beta",
       "check": {
         "method": "github-release",
         "repo": "nikitabobko/AeroSpace",
@@ -144,7 +144,7 @@
     {
       "name": "beads",
       "overlay": "overlays/60-beads.nix",
-      "current_version": "1.3.4",
+      "current_version": "1.4.0",
       "check": {
         "method": "github-release",
         "repo": "gastownhall/beads"
@@ -155,7 +155,7 @@
     {
       "name": "ngrok",
       "overlay": "overlays/20-ngrok.nix",
-      "current_version": "3.39.13",
+      "current_version": "3.39.14",
       "check": {
         "method": "ngrok-binary"
       },
