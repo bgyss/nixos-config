@@ -362,19 +362,23 @@ in
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux "/home/${user}/.ssh/config_external")
       (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "/Users/${user}/.ssh/config_external")
     ];
-    matchBlocks = {
+    settings = {
       "github.com" = {
-        identitiesOnly = true;
-        identityFile = [
-          (lib.mkIf pkgs.stdenv.hostPlatform.isLinux "/home/${user}/.ssh/id_ed25519")
-          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "/Users/${user}/.ssh/id_ed25519")
+        IdentitiesOnly = true;
+        IdentityFile = [
+          (
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              "/Users/${user}/.ssh/id_ed25519"
+            else
+              "/home/${user}/.ssh/id_ed25519"
+          )
         ];
       };
       "blacklodge" = {
-        user = "bgyss";
-        port = 24;
+        User = "bgyss";
+        Port = 24;
         # DSM's OpenSSH 8.2 has no post-quantum KEX; LAN-only host, so silence the warning.
-        extraOptions.WarnWeakCrypto = "no";
+        WarnWeakCrypto = "no";
       };
     };
   };
