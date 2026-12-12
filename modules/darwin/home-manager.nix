@@ -447,16 +447,9 @@ in
     { path = "/System/Applications/Messages.app/"; }
     { path = "/Applications/Rex.app/"; }
     { path = "/Applications/Slack.app/"; }
-    # /Applications/Discord.app is only a launcher that starts the real app
-    # from ~/Library/Application Support/discord/app-<version>/; the dock
-    # module keeps this tile pointed at the running copy so there's one icon.
-    {
-      path = "/Applications/Discord.app/";
-      label = "Discord";
-      runningPathPattern = "${
-        config.users.users.${user}.home
-      }/Library/Application Support/discord/app-[^/]+/Discord\\.app";
-    }
+    # Discord and Steam are launchers that run the real app from ~/Library;
+    # the dock module keeps their tiles pointed at the running copy.
+    { path = "/Applications/Discord.app/"; }
     { path = "/Applications/HEY.app/"; }
     { path = "/Applications/Notion.app/"; }
     { path = "/Applications/Devin.app/"; }

@@ -37,25 +37,6 @@ in
               type = str;
               default = "";
             };
-            runningPathPattern = lib.mkOption {
-              type = nullOr str;
-              default = null;
-              description = ''
-                For apps whose /Applications bundle is only a launcher that
-                starts the real app from a versioned copy elsewhere (Discord):
-                an anchored ERE matching that real bundle's path. A running
-                copy that doesn't match the pinned tile's path gets a second
-                Dock tile, so a user agent repoints the tile at whichever
-                matching copy is running, and back at `path` if the copy it
-                points to is deleted. The activation reset also treats a tile
-                matching this pattern as equal to `path`.
-              '';
-            };
-            label = lib.mkOption {
-              type = nullOr str;
-              default = null;
-              description = "Dock tile label; required with runningPathPattern.";
-            };
           };
         });
       readOnly = true;
@@ -75,37 +56,47 @@ in
       ) cfg.entries;
       # Desired Dock contents (normalized, in order) for the no-op check below.
       desiredList = concatMapStrings (entry: "${normalize entry.path}\n") cfg.entries;
-      followEntries = filter (e: e.runningPathPattern != null) cfg.entries;
-      stripSlash = p: removeSuffix "/" p;
-      # Map a followed tile's current (versioned) path back to its configured
-      # path, so the no-op check below doesn't see it as drift.
-      followSed = concatMapStrings (
-        e: " -e 's#^${e.runningPathPattern}$#${stripSlash e.path}#'"
-      ) followEntries;
-      followScript = concatMapStrings (e: ''
-        cur=$(${dockutil} --list | /usr/bin/awk -F'\t' -v l='${e.label}' '$1==l {print $2; exit}' \
-          | /usr/bin/sed -e 's|^file://||' -e 's|%20| |g' -e 's|/$||')
-        if [ -n "$cur" ]; then
-          running=$(/bin/ps -axo comm= | /usr/bin/grep -m1 -E '^${e.runningPathPattern}/Contents/MacOS/[^/]+$' || true)
+      homeDir = config.users.users.${config.system.primaryUser}.home;
+      appEntries = filter (e: e.section == "apps") cfg.entries;
+      appPaths = concatMapStringsSep " " (e: "'${removeSuffix "/" e.path}'") appEntries;
+      # Some apps (Discord, Steam) install a thin launcher in /Applications that
+      # runs the real app from a copy under ~/Library, which the Dock shows as a
+      # second tile while running. Both pieces below match tiles to configured
+      # entries by Dock label (the app name) and only ever follow copies under
+      # ~/Library/, so any such app is handled without per-app config.
+      #
+      # Activation: map a tile running from ~/Library back to its configured
+      # path so the no-op check below doesn't see it as drift.
+      bundleMap = ''
+        map=$(for p in ${appPaths}; do
+          printf '%s\t%s\n' "$(/usr/bin/basename "$p" .app)" "$p"
+        done)
+      '';
+      # User agent: repoint a pinned tile at the running ~/Library copy of the
+      # same bundle ID (or back at the configured path if that copy is gone).
+      followScript = ''
+        for p in ${appPaths}; do
+          bid=$(/usr/bin/defaults read "$p/Contents/Info" CFBundleIdentifier 2>/dev/null) || continue
+          name=$(/usr/bin/basename "$p" .app)
+          row=$(${dockutil} --list | /usr/bin/awk -F'\t' -v l="$name" '$1==l {print $1 "\t" $2; exit}')
+          [ -n "$row" ] || continue
+          label=''${row%%$'\t'*}
+          cur=$(printf '%s' "''${row#*$'\t'}" | /usr/bin/sed -e 's|^file://||' -e 's|%20| |g' -e 's|/$||')
+          running=$(/usr/bin/lsappinfo info -only bundlepath -app "$bid" 2>/dev/null \
+            | /usr/bin/sed -n 's|.*bundle path="\(.*\)".*|\1|p' | /usr/bin/head -n1)
           target=""
-          if [ -n "$running" ]; then
-            target="''${running%/Contents/MacOS/*}"
-          elif [ ! -d "$cur" ]; then
-            target='${stripSlash e.path}'
-          fi
+          case "$running" in
+            '${homeDir}/Library/'*) target="$running" ;;
+            *) [ -d "$cur" ] || target="$p" ;;
+          esac
           if [ -n "$target" ] && [ "$cur" != "$target" ]; then
-            ${dockutil} --add "$target" --replacing '${e.label}'
+            ${dockutil} --add "$target" --section apps --replacing "$label"
           fi
-        fi
-      '') followEntries;
+        done
+      '';
     in
     {
-      assertions = map (e: {
-        assertion = e.label != null;
-        message = "local.dock.entries: ${e.path} sets runningPathPattern but no label";
-      }) followEntries;
-
-      launchd.user.agents.dock-follow-running = mkIf (followEntries != [ ]) {
+      launchd.user.agents.dock-follow-running = mkIf (appEntries != [ ]) {
         script = ''
           set -u
           ${followScript}
@@ -122,9 +113,13 @@ in
         desired=$(cat <<'DOCK_EOF'
         ${desiredList}DOCK_EOF
         )
+        ${bundleMap}
         current=$(sudo -u ${config.system.primaryUser} ${dockutil} --list \
-          | cut -f2 | sed -e 's|^file://||' -e 's|%20| |g' \
-          | sed -E -e 's|/$||'${followSed})
+          | /usr/bin/awk -F'\t' -v map="$map" -v lib='${homeDir}/Library/' '
+            BEGIN { n = split(map, L, "\n"); for (i = 1; i <= n; i++) { split(L[i], kv, "\t"); m[kv[1]] = kv[2] } }
+            { p = $2; sub(/^file:\/\//, "", p); gsub(/%20/, " ", p); sub(/\/$/, "", p)
+              if (index(p, lib) == 1 && ($1 in m)) p = m[$1]
+              print p }')
         if [ "$(printf '%s\n' "$desired" | sed -e 's/^ *//' -e 's|/$||')" = "$current" ]; then
           echo >&2 "Dock already matches configuration; leaving it untouched."
         else
