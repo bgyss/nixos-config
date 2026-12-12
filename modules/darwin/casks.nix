@@ -85,6 +85,7 @@ _:
   "epic-games"
   "dolphin"
   "xemu"
+  "pcsx2"
   "multipatch"
 
   # GIS
