@@ -82,8 +82,12 @@ in
           [ -n "$row" ] || continue
           label=''${row%%$'\t'*}
           cur=$(printf '%s' "''${row#*$'\t'}" | /usr/bin/sed -e 's|^file://||' -e 's|%20| |g' -e 's|/$||')
-          running=$(/usr/bin/lsappinfo info -only bundlepath -app "$bid" 2>/dev/null \
-            | /usr/bin/sed -n 's|.*bundle path="\(.*\)".*|\1|p' | /usr/bin/head -n1)
+          # `lsappinfo list`, not `info -app`: the latter finds nothing when a
+          # stale registration of the launcher sits alongside the real copy.
+          running=$(/usr/bin/lsappinfo list | /usr/bin/awk -v b="$bid" \
+            '/bundleID=/ { ok = index($0, "bundleID=\"" b "\"") > 0 } ok && /bundle path=/ { print }' \
+            | /usr/bin/sed -n 's|.*bundle path="\(.*\)".*|\1|p' \
+            | /usr/bin/grep -F -m1 '${homeDir}/Library/' || true)
           target=""
           case "$running" in
             '${homeDir}/Library/'*) target="$running" ;;
@@ -115,8 +119,8 @@ in
         )
         ${bundleMap}
         current=$(sudo -u ${config.system.primaryUser} ${dockutil} --list \
-          | /usr/bin/awk -F'\t' -v map="$map" -v lib='${homeDir}/Library/' '
-            BEGIN { n = split(map, L, "\n"); for (i = 1; i <= n; i++) { split(L[i], kv, "\t"); m[kv[1]] = kv[2] } }
+          | MAP="$map" /usr/bin/awk -F'\t' -v lib='${homeDir}/Library/' '
+            BEGIN { n = split(ENVIRON["MAP"], L, "\n"); for (i = 1; i <= n; i++) { split(L[i], kv, "\t"); m[kv[1]] = kv[2] } }
             { p = $2; sub(/^file:\/\//, "", p); gsub(/%20/, " ", p); sub(/\/$/, "", p)
               if (index(p, lib) == 1 && ($1 in m)) p = m[$1]
               print p }')

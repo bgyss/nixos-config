@@ -463,7 +463,9 @@ in
     { path = "/System/Applications/News.app/"; }
     { path = "/System/Applications/Photos.app/"; }
     { path = "/Applications/Steam.app/"; }
-    { path = "${pkgs.iina}/Applications/IINA.app"; }
+    # Pin the cask copy (what actually runs); a nix-store path here made the Dock
+    # show a second tile for the running /Applications/IINA.app.
+    { path = "/Applications/IINA.app/"; }
     { path = "/Applications/1Password.app/"; }
     { path = "/Applications/Tailscale.app/"; }
     { path = "/Applications/Utilities/Adobe Creative Cloud/ACC/Creative Cloud.app"; }
