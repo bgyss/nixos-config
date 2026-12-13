@@ -119,6 +119,129 @@ let
       }) ids
     ) groupedWorkspaceApps
   );
+  explicitWindowRules = [
+    {
+      "if".app-id = "com.mitchellh.ghostty";
+      run = "move-node-to-workspace 1";
+    }
+    {
+      # Rex disables its AX titlebar buttons, which trips AeroSpace's
+      # dialog heuristic and floats new windows; force tiling until
+      # upstream special-cases it (nikitabobko/AeroSpace#2427).
+      "if".app-id = "com.superlogical.rex";
+      run = [
+        "layout tiling"
+        "move-node-to-workspace 1"
+      ];
+    }
+    {
+      "if".app-id = "com.hey.app.desktop";
+      run = "move-node-to-workspace 2";
+    }
+    {
+      "if".app-id = "com.google.Chrome";
+      run = "move-node-to-workspace 3";
+    }
+    {
+      "if".app-id = "com.openai.codex";
+      run = "move-node-to-workspace 4";
+    }
+    {
+      "if".app-id = "com.anthropic.claudefordesktop";
+      run = "move-node-to-workspace 5";
+    }
+    {
+      "if".app-id = "com.hnc.Discord";
+      run = "move-node-to-workspace 6";
+    }
+    {
+      "if".app-id = "com.apple.MobileSMS";
+      run = "move-node-to-workspace 7";
+    }
+    {
+      "if".app-id = "com.valvesoftware.steam.helper";
+      run = "move-node-to-workspace D";
+    }
+    {
+      "if".app-id = "com.apple.Preview";
+      run = "move-node-to-workspace 9";
+    }
+    {
+      "if".app-id = "com.parallels.desktop.console";
+      run = "move-node-to-workspace A";
+    }
+    {
+      "if".app-id = "com.microsoft.Word";
+      run = "move-node-to-workspace B";
+    }
+    {
+      "if".app-id = "com.exafunction.windsurf";
+      run = "move-node-to-workspace C";
+    }
+    {
+      "if".app-id = "notion.id";
+      run = "move-node-to-workspace 8";
+    }
+    {
+      "if".app-id = "com.apple.news";
+      run = "move-node-to-workspace E";
+    }
+    {
+      "if".app-id = "com.1password.1password";
+      run = "move-node-to-workspace G";
+    }
+    {
+      "if".app-id = "io.tailscale.ipn.macos";
+      run = "move-node-to-workspace N";
+    }
+    {
+      "if".app-id = "com.apple.finder";
+      run = "move-node-to-workspace O";
+    }
+    {
+      "if".app-id = "com.adobe.acc.AdobeCreativeCloud";
+      run = "move-node-to-workspace P";
+    }
+    {
+      # Zoom spawns several separate windows per meeting (main,
+      # meeting, floating toolbar, chat, participants) that tile
+      # badly; float them instead of tiling, on their own workspace.
+      "if".app-id = "us.zoom.xos";
+      run = [
+        "layout floating"
+        "move-node-to-workspace I"
+      ];
+    }
+  ];
+  windowRules = explicitWindowRules ++ groupedWindowRules;
+
+  # `app-id|workspace` for every rule that moves a window, in rule order (the
+  # restore script keeps the first match, like on-window-detected does).
+  workspaceRulesFile = pkgs.writeText "aerospace-workspace-rules.txt" (
+    lib.concatMapStrings (
+      rule:
+      let
+        moves = lib.filter (lib.hasPrefix "move-node-to-workspace ") (lib.toList rule.run);
+      in
+      lib.optionalString (
+        moves != [ ]
+      ) "${rule."if".app-id}|${lib.removePrefix "move-node-to-workspace " (lib.head moves)}\n"
+    ) windowRules
+  );
+
+  # Snapshots window→workspace placement and restores it when AeroSpace
+  # restarts (e.g. activation reloading its launchd agent), since AeroSpace
+  # itself keeps placement only in memory.
+  aerospaceWorkspaces = pkgs.writeShellApplication {
+    name = "aerospace-workspaces";
+    runtimeInputs = [
+      pkgs.aerospace
+      pkgs.coreutils
+      pkgs.findutils
+    ];
+    runtimeEnv.WORKSPACE_RULES = workspaceRulesFile;
+    text = builtins.readFile ./aerospace-workspaces.sh;
+  };
 in
 {
   imports = [
@@ -207,6 +330,11 @@ in
               run bash -c 'printf %s "$1" > "$2"' _ "$src" "$stamp"
             fi
           '';
+          # Snapshot AeroSpace window placement right before launch agents are
+          # reloaded, which restarts AeroSpace when its store path/plist changed.
+          activation.snapshotAerospaceWorkspaces = lib.hm.dag.entryBefore [ "setupLaunchAgents" ] ''
+            run ${lib.getExe aerospaceWorkspaces} save || true
+          '';
           activation.copyRPCS3 = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
             src="${pkgs.rpcs3}/Applications/RPCS3.app"
             dest="$HOME/Applications/RPCS3.app"
@@ -221,6 +349,20 @@ in
         };
         # Use Determinate Nix; avoid Home Manager's nix module to prevent nix.package access when nix.enable is false.
         nix.enable = false;
+        # Keep a fresh window→workspace snapshot for aerospace-workspaces restore
+        # (covers crashes/KeepAlive restarts, not just activation).
+        launchd.agents.aerospace-workspaces-snapshot = {
+          enable = true;
+          config = {
+            ProgramArguments = [
+              (lib.getExe aerospaceWorkspaces)
+              "save"
+            ];
+            StartInterval = 60;
+            RunAtLoad = true;
+            ProcessType = "Background";
+          };
+        };
         programs = {
           home-manager.enable = true;
 
@@ -254,101 +396,11 @@ in
 
               on-focused-monitor-changed = [ "move-mouse monitor-lazy-center" ];
 
-              on-window-detected = [
-                {
-                  "if".app-id = "com.mitchellh.ghostty";
-                  run = "move-node-to-workspace 1";
-                }
-                {
-                  # Rex disables its AX titlebar buttons, which trips AeroSpace's
-                  # dialog heuristic and floats new windows; force tiling until
-                  # upstream special-cases it (nikitabobko/AeroSpace#2427).
-                  "if".app-id = "com.superlogical.rex";
-                  run = [
-                    "layout tiling"
-                    "move-node-to-workspace 1"
-                  ];
-                }
-                {
-                  "if".app-id = "com.hey.app.desktop";
-                  run = "move-node-to-workspace 2";
-                }
-                {
-                  "if".app-id = "com.google.Chrome";
-                  run = "move-node-to-workspace 3";
-                }
-                {
-                  "if".app-id = "com.openai.codex";
-                  run = "move-node-to-workspace 4";
-                }
-                {
-                  "if".app-id = "com.anthropic.claudefordesktop";
-                  run = "move-node-to-workspace 5";
-                }
-                {
-                  "if".app-id = "com.hnc.Discord";
-                  run = "move-node-to-workspace 6";
-                }
-                {
-                  "if".app-id = "com.apple.MobileSMS";
-                  run = "move-node-to-workspace 7";
-                }
-                {
-                  "if".app-id = "com.valvesoftware.steam.helper";
-                  run = "move-node-to-workspace D";
-                }
-                {
-                  "if".app-id = "com.apple.Preview";
-                  run = "move-node-to-workspace 9";
-                }
-                {
-                  "if".app-id = "com.parallels.desktop.console";
-                  run = "move-node-to-workspace A";
-                }
-                {
-                  "if".app-id = "com.microsoft.Word";
-                  run = "move-node-to-workspace B";
-                }
-                {
-                  "if".app-id = "com.exafunction.windsurf";
-                  run = "move-node-to-workspace C";
-                }
-                {
-                  "if".app-id = "notion.id";
-                  run = "move-node-to-workspace 8";
-                }
-                {
-                  "if".app-id = "com.apple.news";
-                  run = "move-node-to-workspace E";
-                }
-                {
-                  "if".app-id = "com.1password.1password";
-                  run = "move-node-to-workspace G";
-                }
-                {
-                  "if".app-id = "io.tailscale.ipn.macos";
-                  run = "move-node-to-workspace N";
-                }
-                {
-                  "if".app-id = "com.apple.finder";
-                  run = "move-node-to-workspace O";
-                }
-                {
-                  "if".app-id = "com.adobe.acc.AdobeCreativeCloud";
-                  run = "move-node-to-workspace P";
-                }
-                {
-                  # Zoom spawns several separate windows per meeting (main,
-                  # meeting, floating toolbar, chat, participants) that tile
-                  # badly; float them instead of tiling, on their own workspace.
-                  "if".app-id = "us.zoom.xos";
-                  run = [
-                    "layout floating"
-                    "move-node-to-workspace I"
-                  ];
-                }
-              ]
-              ++ groupedWindowRules;
+              # Windows are re-homed per these rules on AeroSpace restart too (see
+              # aerospaceWorkspaces below), so a rebuild doesn't scramble them.
+              after-startup-command = [ "exec-and-forget ${lib.getExe aerospaceWorkspaces} restore" ];
+
+              on-window-detected = windowRules;
 
               mode.main.binding = {
                 # Focus
