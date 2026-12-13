@@ -74,7 +74,23 @@ in
       '';
       # User agent: repoint a pinned tile at the running ~/Library copy of the
       # same bundle ID (or back at the configured path if that copy is gone).
+      #
+      # Ghost tiles: after an activation replaces a launcher app, LaunchServices
+      # can keep the dead launcher registered as "exited-with-subordinates"
+      # because its idle Electron updater job (<bundle>.ShipIt) is still loaded
+      # in launchd; the Dock then draws an extra running tile that quitting the
+      # app doesn't clear. Remove such idle ShipIt jobs (the updater re-creates
+      # them on demand). A job with a live pid (mid-update) is left alone.
       followScript = ''
+        /usr/bin/lsappinfo list | /usr/bin/awk '
+          /^[0-9]+\)/ { x = 0 }
+          /exited-with-subordinates/ { x = 1 }
+          x && /loadedJobs:/ { if (match($0, /"[^"]*\.ShipIt"/)) print substr($0, RSTART + 1, RLENGTH - 2); x = 0 }
+        ' | while read -r job; do
+          /bin/launchctl list | /usr/bin/awk -v j="$job" '$3 == j && $1 == "-" { f = 1 } END { exit !f }' \
+            && /bin/launchctl remove "$job"
+        done
+
         for p in ${appPaths}; do
           bid=$(/usr/bin/defaults read "$p/Contents/Info" CFBundleIdentifier 2>/dev/null) || continue
           name=$(/usr/bin/basename "$p" .app)
