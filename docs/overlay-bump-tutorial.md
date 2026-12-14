@@ -14,7 +14,7 @@ reach for.
    actually applies the bump for the overlays where doing so is a pure,
    verifiable value substitution: fetch a new hash, substitute a literal
    version/hash string, verify with a scoped `nix build`, commit. In scope
-   today: **claude-code, codex-openai, uv, trailbase, igir, dcg,
+   today: **claude-code, codex-openai, uv, trailbase, igir, dcg, bombadil,
    aws-cdk-cli, mise** (prebuilt binaries), and **beads, c4, hey-cli**
    (Go-source overlays; one extra automated step to resolve `vendorHash`
    from a build-error probe). `go` is no longer in this tier — see below.

@@ -35,6 +35,7 @@ with pkgs;
   jujutsu
   jjui
   dcg
+  bombadil # property-based testing for web/terminal UIs (overlays/93-bombadil.nix)
   killall
   lean4
   ncdu
