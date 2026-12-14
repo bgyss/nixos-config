@@ -56,7 +56,7 @@
     {
       "name": "trailbase",
       "overlay": "overlays/50-trailbase.nix",
-      "current_version": "0.37.5",
+      "current_version": "0.37.6",
       "check": {
         "method": "github-release",
         "repo": "trailbaseio/trailbase"
@@ -119,7 +119,7 @@
     {
       "name": "mise",
       "overlay": "overlays/30-mise.nix",
-      "current_version": "2026.12.7",
+      "current_version": "2026.12.8",
       "check": {
         "method": "github-release",
         "repo": "jdx/mise"
