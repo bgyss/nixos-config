@@ -100,7 +100,7 @@
     {
       "package": "llama-cpp",
       "command": "llama-server --version",
-      "version_regex": " ([0-9]{4,})[ ,]",
+      "version_regex": "version: ([0-9]+\\.[0-9]+\\.[0-9]+)",
       "timeout": 20
     }
   ],

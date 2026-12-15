@@ -35,7 +35,7 @@ the version and the tag (`tag_prefix` + version) or rev, then resolves each
 fixed-output hash (`hash`, and `npmDepsHash` when present) by blanking it and
 reading `got:` out of the build error. A package whose attribute path differs
 from its manifest name sets `"attr"` (tmux-resurrect: `tmuxPlugins.resurrect`).
-`llama-cpp` is weekly (`cadence_hours: 168`; upstream tags a build per commit)
+`llama-cpp` is weekly (`cadence_hours: 168`; it tracks stable `vX.Y.Z` tags, not the per-commit `b<N>` pre-releases)
 and compiles, so it is the slowest bump. Anything beyond literal substitution
 — a patch that stops applying, a new configure flag (tmux 3.8 needed
 `--disable-jemalloc`), a moved `npmRoot` — fails verification and goes through

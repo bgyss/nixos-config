@@ -289,14 +289,14 @@
     {
       "name": "llama-cpp",
       "overlay": "overlays/97-llama-cpp-latest.nix",
-      "current_version": "12292",
+      "current_version": "1.1.1",
       "check": {
         "method": "github-release",
         "repo": "ggml-org/llama.cpp",
-        "tag_prefix": "b"
+        "tag_prefix": "v"
       },
       "update_type": "source-override",
-      "notes": "overrideAttrs on nixpkgs' llama-cpp (currently pinned much further behind, e.g. b8667) with a fetchFromGitHub src pinned to the latest release tag (b<version>), so `llama`/`llama-server` on PATH stay current for new model architectures. Not a url/hash prebuilt, so fix-hashes does NOT touch it. Bumping needs TWO hashes by hand: the fetchFromGitHub src hash (leaveDotGit — blank it and read the build error, or nix-prefetch-git won't match since it doesn't run the postFetch script), and npmDepsHash for the webui's npm lockfile (also blank+rebuild). The webui's path within the repo (npmRoot) has moved before (tools/server/webui -> tools/ui as of b10375) — check it still exists at the new tag before assuming npmRoot is unchanged. Automated by bump-overlays' source-override path (blank each hash, read `got:`); weekly cadence because upstream tags a build per commit.",
+      "notes": "overrideAttrs on nixpkgs' llama-cpp with a fetchFromGitHub src pinned to upstream's latest STABLE semver tag (v<version>); since 2026-11 the b<N> tags are per-commit pre-releases, so tag_prefix is 'v'. Not a url/hash prebuilt, so fix-hashes does NOT touch it. Bumping needs TWO hashes: the fetchFromGitHub src hash (leaveDotGit — blank it and read the build error) and npmDepsHash for the web UI's npm lockfile (also blank+rebuild). npmRoot is inherited from nixpkgs (ui/apps/chat as of v1.1.x; it moved tools/server/webui -> tools/ui -> ui/apps/chat) — if upstream moves it again before nixpkgs follows, set npmRoot in the overlay. Automated by bump-overlays' source-override path; weekly cadence.",
       "cadence_hours": 168
     }
   ],
