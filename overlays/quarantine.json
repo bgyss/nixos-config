@@ -1,4 +1,18 @@
 {
   "comment": "Machine-written quarantine ledger. See docs/superpowers/specs/2026-07-25-self-healing-updates-design.md §2. Do not hand-edit while the daily pipeline may be running; use scripts/quarantine.sh.",
-  "entries": []
+  "entries": [
+    {
+      "name": "aerospace",
+      "kind": "overlay",
+      "blocked_version": "0.22.2-Beta",
+      "known_good_version": "0.22.1-Beta",
+      "first_failed": "2026-12-15T17:03:44Z",
+      "last_attempt": "2026-12-15T17:03:44Z",
+      "attempts": 1,
+      "phase": "package-build",
+      "fingerprint": "hash-mismatch",
+      "error_excerpt": "-- aerospace: 0.22.1-Beta -> 0.22.2-Beta\n  verification build failed:\nwarning: Git tree '/Users/briangyss/nixos-config' has uncommitted changes\nthese 2 derivations will be built:\n  <store>/source.drv\n  <store>/aerospace-0.22.2-Beta.drv\nthese 2 paths will be fetched (5.0 KiB download, 16.2 KiB unpacked):\n  <store>/install-shell-files\n  <store>/version-check-hook\ncopying path '<store>/install-shell-files' from 'https://cache.nixos.org'...\ncopying path '<store>/version-check-hook' from 'https://cache.nixos.org'...\nbuilding '<store>/source.drv'...\nerror: hash mismatch in fixed-output derivation '<store>/source.drv':\n         specified: sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=\n            got:    sha256-PbgebZC5nGBblF8GXYKSwKXoHVmeGRRuc/ts4+gpLcE=\n❌ git+file:///Users/briangyss/nixos-config#darwinConfigurations.garmonbozia.pkgs.aerospace\nerror: Cannot build '<store>/aerospace-0.22.2-Beta.drv'.\n       Reason: 1 dependency failed.\n       Output paths:\n         <store>/aerospace-0.22.2-Beta",
+      "retry_policy": "retry-after:6"
+    }
+  ]
 }
