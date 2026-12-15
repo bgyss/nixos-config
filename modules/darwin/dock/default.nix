@@ -104,10 +104,14 @@ in
             '/bundleID=/ { ok = index($0, "bundleID=\"" b "\"") > 0 } ok && /bundle path=/ { print }' \
             | /usr/bin/sed -n 's|.*bundle path="\(.*\)".*|\1|p' \
             | /usr/bin/grep -F -m1 '${homeDir}/Library/' || true)
+          # Not running from ~/Library: always point back at the configured
+          # launcher. The ~/Library copy still exists after the app quits, but
+          # launching it directly (bypassing the launcher) silently does
+          # nothing for Steam, so a tile left there is a dead button.
           target=""
           case "$running" in
             '${homeDir}/Library/'*) target="$running" ;;
-            *) [ -d "$cur" ] || target="$p" ;;
+            *) target="$p" ;;
           esac
           if [ -n "$target" ] && [ "$cur" != "$target" ]; then
             ${dockutil} --add "$target" --section apps --replacing "$label"
