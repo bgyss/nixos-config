@@ -114,7 +114,7 @@ in
             *) target="$p" ;;
           esac
           if [ -n "$target" ] && [ "$cur" != "$target" ]; then
-            ${dockutil} --add "$target" --section apps --replacing "$label"
+            ${pkgs.python3.interpreter} -I ${./retarget-tile.py} "$label" "$target" "$bid"
           fi
         done
       '';
