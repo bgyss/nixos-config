@@ -1,0 +1,6 @@
+# dcg user configuration.
+
+[policy.rules]
+# Ask before deleting a merged branch (git branch -d). Forced deletion
+# (-D, --delete --force) stays blocked under core.git:branch-force-delete.
+"core.git:branch-delete" = "ask"
