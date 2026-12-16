@@ -388,6 +388,10 @@ trap 'cleanup_unpin_worktree; commit_ledger; state_unlock' EXIT
 warn "==> overlay probe"
 overlays_outdated="$(probe_overlays)"
 warn "==> flake-input probe (apply)"
+# Snapshot the cadence clocks first: if the evidence build below fails, the
+# lock change is reverted, so the clocks must be reverted too, or a rejected
+# update would silently skip that input for a whole cadence period.
+inputs_state_before="$(jq -c '.inputs // {}' "$(_state_file)" 2>/dev/null || echo '{}')"
 inputs_updated="$(probe_flake_inputs apply)"
 
 # Overlay version bumps are informational ONLY here — never gate the build
@@ -438,6 +442,7 @@ if ! nix build "${FLAKE_DIR}#${FLAKE_SYSTEM_ATTR}" --out-link ./result "$@"; the
   # broken lock forever instead of retrying a newer upstream at the next cadence.
   warn "==> build failed — restoring flake.lock to HEAD"
   git -C "$FLAKE_DIR" show HEAD:flake.lock > "$FLAKE_DIR/flake.lock"
+  _state_write --argjson p "$inputs_state_before" '.inputs = $p' || true
   exit 1
 fi
 
