@@ -155,7 +155,7 @@
     {
       "name": "ngrok",
       "overlay": "overlays/20-ngrok.nix",
-      "current_version": "3.39.14",
+      "current_version": "3.39.15",
       "check": {
         "method": "ngrok-binary"
       },
