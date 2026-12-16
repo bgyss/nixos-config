@@ -83,11 +83,18 @@ _input_upstream_moved() { # <name>  -> exit 0 only if confirmed moved
   local n="$1" repo; repo="$(git rev-parse --show-toplevel 2>/dev/null || echo "$PWD")"
   local meta; meta="$(nix flake metadata "$repo" --json 2>/dev/null)" || return 1
   local node owner name rev branch
-  node="$(echo "$meta" | jq -r --arg n "$n" '.locks.nodes[$n].locked // empty')"
+  # Resolve the root input name to its lock node: the node key can differ
+  # (e.g. root "nixpkgs" -> node "nixpkgs_2" when a dependency already owns
+  # "nixpkgs"). The tracked branch lives in `original.ref`, not `locked`.
+  local nodename
+  nodename="$(echo "$meta" | jq -r --arg n "$n" \
+    '.locks.nodes[.locks.root].inputs[$n] // empty | if type == "string" then . else empty end')"
+  [[ -z "$nodename" ]] && return 1
+  node="$(echo "$meta" | jq -c --arg k "$nodename" '.locks.nodes[$k] // empty')"
   [[ -z "$node" ]] && return 1
-  [[ "$(echo "$node" | jq -r '.type // ""')" == "github" ]] || return 1
-  owner="$(echo "$node" | jq -r '.owner')"; name="$(echo "$node" | jq -r '.repo')"
-  rev="$(echo "$node" | jq -r '.rev')"; branch="$(echo "$node" | jq -r '.ref // "HEAD"')"
+  [[ "$(echo "$node" | jq -r '.locked.type // ""')" == "github" ]] || return 1
+  owner="$(echo "$node" | jq -r '.locked.owner')"; name="$(echo "$node" | jq -r '.locked.repo')"
+  rev="$(echo "$node" | jq -r '.locked.rev')"; branch="$(echo "$node" | jq -r '.original.ref // "HEAD"')"
   local head
   head="$(github_api "repos/$owner/$name/commits/$branch" 2>/dev/null \
     | jq -r '.sha // empty')" || return 1
