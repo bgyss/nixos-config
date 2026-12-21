@@ -7,12 +7,43 @@
       "blocked_version": "0.22.2-Beta",
       "known_good_version": "0.22.1-Beta",
       "first_failed": "2026-12-15T17:03:44Z",
-      "last_attempt": "2026-12-16T17:04:33Z",
-      "attempts": 2,
+      "last_attempt": "2026-12-20T18:33:27Z",
+      "attempts": 3,
       "phase": "package-build",
       "fingerprint": "hash-mismatch",
-      "error_excerpt": "-- aerospace: 0.22.1-Beta -> 0.22.2-Beta\n  verification build failed:\n  <store>/nghttp2-1.70.0\n  <store>/nghttp2-1.70.0-dev\n  <store>/nghttp2-1.70.0-lib\n  <store>/openssl-3.5.9\n  <store>/openssl-3.5.9-bin\n  <store>/openssl-3.5.9-dev\n  <store>/version-check-hook\ncopying path '<store>/install-shell-files' from 'https://cache.nixos.org'...\ncopying path '<store>/version-check-hook' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0-man' from 'https://cache.nixos.org'...\ncopying path '<store>/nghttp2-1.70.0-lib' from 'https://cache.nixos.org'...\ncopying path '<store>/openssl-3.5.9' from 'https://cache.nixos.org'...\ncopying path '<store>/nghttp2-1.70.0' from 'https://cache.nixos.org'...\ncopying path '<store>/nghttp2-1.70.0-dev' from 'https://cache.nixos.org'...\ncopying path '<store>/libssh2-1.11.1' from 'https://cache.nixos.org'...\ncopying path '<store>/openssl-3.5.9-bin' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0' from 'https://cache.nixos.org'...\ncopying path '<store>/openssl-3.5.9-dev' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0-bin' from 'https://cache.nixos.org'...\ncopying path '<store>/libssh2-1.11.1-dev' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0-dev' from 'https://cache.nixos.org'...\nbuilding '<store>/source.drv'...\nerror: hash mismatch in fixed-output derivation '<store>/source.drv':\n         specified: sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=\n            got:    sha256-PbgebZC5nGBblF8GXYKSwKXoHVmeGRRuc/ts4+gpLcE=\n❌ git+file:///Users/briangyss/nixos-config#darwinConfigurations.garmonbozia.pkgs.aerospace\nerror: Cannot build '<store>/aerospace-0.22.2-Beta.drv'.\n       Reason: 1 dependency failed.\n       Output paths:\n         <store>/aerospace-0.22.2-Beta",
+      "error_excerpt": "-- aerospace: 0.22.1-Beta -> 0.22.2-Beta\n  verification build failed:\n  <store>/nghttp2-1.70.0\n  <store>/nghttp2-1.70.0-dev\n  <store>/nghttp2-1.70.0-lib\n  <store>/openssl-3.5.9\n  <store>/openssl-3.5.9-bin\n  <store>/openssl-3.5.9-dev\n  <store>/version-check-hook\ncopying path '<store>/install-shell-files' from 'https://cache.nixos.org'...\ncopying path '<store>/version-check-hook' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0-man' from 'https://cache.nixos.org'...\ncopying path '<store>/nghttp2-1.70.0-lib' from 'https://cache.nixos.org'...\ncopying path '<store>/openssl-3.5.9' from 'https://cache.nixos.org'...\ncopying path '<store>/nghttp2-1.70.0' from 'https://cache.nixos.org'...\ncopying path '<store>/nghttp2-1.70.0-dev' from 'https://cache.nixos.org'...\ncopying path '<store>/openssl-3.5.9-bin' from 'https://cache.nixos.org'...\ncopying path '<store>/libssh2-1.11.1' from 'https://cache.nixos.org'...\ncopying path '<store>/openssl-3.5.9-dev' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0' from 'https://cache.nixos.org'...\ncopying path '<store>/libssh2-1.11.1-dev' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0-bin' from 'https://cache.nixos.org'...\ncopying path '<store>/curl-8.23.0-dev' from 'https://cache.nixos.org'...\nbuilding '<store>/source.drv'...\nerror: hash mismatch in fixed-output derivation '<store>/source.drv':\n         specified: sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=\n            got:    sha256-PbgebZC5nGBblF8GXYKSwKXoHVmeGRRuc/ts4+gpLcE=\n❌ git+file:///Users/briangyss/nixos-config#darwinConfigurations.garmonbozia.pkgs.aerospace\nerror: Cannot build '<store>/aerospace-0.22.2-Beta.drv'.\n       Reason: 1 dependency failed.\n       Output paths:\n         <store>/aerospace-0.22.2-Beta",
+      "retry_policy": "frozen"
+    },
+    {
+      "name": "bombadil",
+      "kind": "overlay",
+      "blocked_version": "0.9.0",
+      "known_good_version": "0.8.1",
+      "first_failed": "2026-12-20T21:59:08Z",
+      "last_attempt": "2026-12-20T21:59:08Z",
+      "attempts": 1,
+      "phase": "package-build",
+      "fingerprint": "hash-mismatch",
+      "error_excerpt": "-- bombadil: 0.8.1 -> 0.9.0\n  verification build failed:\nwarning: Git tree '/Users/briangyss/nixos-config' has uncommitted changes\nthese 2 derivations will be built:\n  <store>/bombadil-aarch64-darwin.drv\n  <store>/bombadil-0.9.0.drv\nbuilding '<store>/bombadil-aarch64-darwin.drv'...\nerror: hash mismatch in fixed-output derivation '<store>/bombadil-aarch64-darwin.drv':\n         specified: sha256-nsui6SRhLkA3AZdVgOH2G0yuHiwVIaqjpNZcL/2njYk=\n            got:    sha256-AyqJmCKQ5BcPBO9yO4dz1FLq57GOAO63x777OhIJqDc=\n❌ git+file:///Users/briangyss/nixos-config#darwinConfigurations.garmonbozia.pkgs.bombadil\nerror: Cannot build '<store>/bombadil-0.9.0.drv'.\n       Reason: 1 dependency failed.\n       Output paths:\n         <store>/bombadil-0.9.0",
       "retry_policy": "retry-after:6"
+    },
+    {
+      "name": "llama-cpp",
+      "kind": "overlay",
+      "blocked_version": "1.2.0",
+      "known_good_version": "1.1.1",
+      "first_failed": "2026-12-20T23:36:26Z",
+      "last_attempt": "2026-12-20T23:36:26Z",
+      "attempts": 1,
+      "phase": "package-build",
+      "fingerprint": "unclassified",
+      "error_excerpt": "-- llama-cpp: 1.1.1 -> 1.2.0\n  hash -> sha256-dxhLLqhme7PI0HYjNCG+wWHeNPHSSjJqzazTp1inWiw=\n  could not resolve npmDepsHash for llama-cpp from the build error",
+      "retry_policy": "next-version-only",
+      "escalation": {
+        "status": "gave-up",
+        "verdict": "The src hash for v1.2.0 (sha256-dxhLLqhme7PI0HYjNCG+wWHeNPHSSjJqzazTp1inWiw=) is fine, and I bumped version, tag, src hash and updates.json current_version to 1.2.0. npmDepsHash could not be determined: the bump script found no 'got:' line, and my own builds never reached a hash check. One build with npmDepsHash blank exited 0 with empty output, which I could not explain. Two further builds with the old npmDepsHash (sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=) both failed inside llama-cpp-1.2.0-npm-deps.drv with 'couldn't fetch node_modules/... from registry.npmjs.org: [55] Failed sending data to the peer', a network error from the npm registry (different packages each time, so not a hash mismatch). The old hash is probably stale, because the 1.2.0 lockfile is being refetched, but I have no evidence either way. Not verified: any successful build of llama-cpp 1.2.0, and the correct npmDepsHash. A human or a later retry with a stable network should blank npmDepsHash, build, and copy the 'got:' hash, then confirm the build succeeds. The worktree currently holds the unverified 1.2.0 edit with the old npmDepsHash and should not be committed.",
+        "at": "2026-12-21T02:07:15Z"
+      }
     }
   ]
 }

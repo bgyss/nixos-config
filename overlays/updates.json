@@ -3,7 +3,7 @@
     {
       "name": "claude-code",
       "overlay": "overlays/41-claude-code.nix",
-      "current_version": "2.1.348",
+      "current_version": "2.1.353",
       "check": {
         "method": "github-release",
         "repo": "anthropics/claude-code"
@@ -19,7 +19,7 @@
     {
       "name": "codex-openai",
       "overlay": "overlays/40-codex-openai.nix",
-      "current_version": "0.178.0",
+      "current_version": "0.179.0",
       "check": {
         "method": "github-release",
         "repo": "openai/codex",
@@ -56,7 +56,7 @@
     {
       "name": "trailbase",
       "overlay": "overlays/50-trailbase.nix",
-      "current_version": "0.37.7",
+      "current_version": "0.38.0",
       "check": {
         "method": "github-release",
         "repo": "trailbaseio/trailbase"
@@ -103,7 +103,7 @@
     {
       "name": "uv",
       "overlay": "overlays/25-uv.nix",
-      "current_version": "0.13.16",
+      "current_version": "0.14.0",
       "check": {
         "method": "github-release",
         "repo": "astral-sh/uv"
@@ -119,7 +119,7 @@
     {
       "name": "mise",
       "overlay": "overlays/30-mise.nix",
-      "current_version": "2026.12.10",
+      "current_version": "2026.12.14",
       "check": {
         "method": "github-release",
         "repo": "jdx/mise"
@@ -144,7 +144,7 @@
     {
       "name": "beads",
       "overlay": "overlays/60-beads.nix",
-      "current_version": "1.4.0",
+      "current_version": "1.4.1",
       "check": {
         "method": "github-release",
         "repo": "gastownhall/beads"
@@ -155,7 +155,7 @@
     {
       "name": "ngrok",
       "overlay": "overlays/20-ngrok.nix",
-      "current_version": "3.39.15",
+      "current_version": "3.39.16",
       "check": {
         "method": "ngrok-binary"
       },
@@ -179,8 +179,8 @@
     {
       "name": "hey-cli",
       "overlay": "overlays/94-hey-cli.nix",
-      "current_version": "0-unstable-2026-12-10",
-      "current_rev": "5bb78f7c3c47bffc444f6da4e11b2ba244eee5a7",
+      "current_version": "0-unstable-2026-12-20",
+      "current_rev": "b8d061a369f19fa5a7adfb03c4514604dd180d6b",
       "check": {
         "method": "github-commits",
         "repo": "basecamp/hey-cli",

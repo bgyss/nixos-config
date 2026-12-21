@@ -12,19 +12,19 @@ let
     unzip
     ;
 
-  version = "0.37.7";
+  version = "0.38.0";
   sources = {
     "aarch64-darwin" = {
       url = "https://github.com/trailbaseio/trailbase/releases/download/v${version}/trailbase_v${version}_aarch64_apple_darwin.zip";
-      hash = "sha256-OjJIn9LHzzFo8/jF/WxD3k7dH1h9WD1Ep0/WgK/yXYM=";
+      hash = "sha256-97RL09rfJpackIQO/aXWY8POho2e995IFkNgUPtTbuw=";
     };
     "x86_64-darwin" = {
       url = "https://github.com/trailbaseio/trailbase/releases/download/v${version}/trailbase_v${version}_x86_64_apple_darwin.zip";
-      hash = "sha256-hkV+RVBReHcRLPjRYI+v3Ae0yWG+AqPu9ZnVKL+h02Q=";
+      hash = "sha256-nfA87IX9xEW5Syt5au7Jw3QxGfC+kKoUE7uiuon/Kmw=";
     };
     "x86_64-linux" = {
       url = "https://github.com/trailbaseio/trailbase/releases/download/v${version}/trailbase_v${version}_x86_64_linux.zip";
-      hash = "sha256-o6qAfb8IxtD+45jy436XSsHBLNhjy0JlDIbzeCVLCuk=";
+      hash = "sha256-V7ycCdQW4l9J/zFbZ6QVZcB++RJrLRZc+1IF/lm5Jqg=";
     };
   };
 

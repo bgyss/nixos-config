@@ -4,8 +4,8 @@ final: prev:
 
 let
   inherit (final) buildGo127Module fetchFromGitHub lib;
-  version = "0-unstable-2026-12-10";
-  rev = "5bb78f7c3c47bffc444f6da4e11b2ba244eee5a7";
+  version = "0-unstable-2026-12-20";
+  rev = "b8d061a369f19fa5a7adfb03c4514604dd180d6b";
 in
 {
   hey-cli = buildGo127Module {
@@ -16,10 +16,10 @@ in
       owner = "basecamp";
       repo = "hey-cli";
       inherit rev;
-      hash = "sha256-iCnwPAhr8dTfpyr0plWKV10uUpKC1nJX1APbHGEIakg=";
+      hash = "sha256-MY9xslFReKTR51cY1EhTJWE/NtsEwoxUtLfZvduN+3w=";
     };
 
-    vendorHash = "sha256-3HWTNXkxqlAuC0bU4g/2g3GxYW2hKTMqEwFb/uyl3UY=";
+    vendorHash = "sha256-eRMGvlG7qdK3L/fxj7dC3rx94OE4vL7eBvFi8iZwWeo=";
 
     subPackages = [ "cmd/hey" ];
 
