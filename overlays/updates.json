@@ -3,7 +3,7 @@
     {
       "name": "claude-code",
       "overlay": "overlays/41-claude-code.nix",
-      "current_version": "2.1.353",
+      "current_version": "2.1.355",
       "check": {
         "method": "github-release",
         "repo": "anthropics/claude-code"
@@ -119,7 +119,7 @@
     {
       "name": "mise",
       "overlay": "overlays/30-mise.nix",
-      "current_version": "2026.12.14",
+      "current_version": "2026.12.15",
       "check": {
         "method": "github-release",
         "repo": "jdx/mise"
@@ -144,7 +144,7 @@
     {
       "name": "beads",
       "overlay": "overlays/60-beads.nix",
-      "current_version": "1.4.1",
+      "current_version": "1.4.2",
       "check": {
         "method": "github-release",
         "repo": "gastownhall/beads"
