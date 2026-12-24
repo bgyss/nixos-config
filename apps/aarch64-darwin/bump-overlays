@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Mechanically apply version bumps for overlays where doing so is a pure,
 # verifiable value substitution: fetch a new hash, substitute a literal
-# value, verify with a scoped build, commit. Everything else — mise,
-# yt-dlp, ngrok, tmux, and `go` on a minor-version bump — stays manual.
+# value, verify with a scoped build, commit. Everything else (yt-dlp) stays
+# manual.
 # See docs/overlay-bump-tutorial.md and docs/overlay-update-routine.md.
 #
 # Exit codes (scheduled-check depends on these being distinct):

@@ -15,19 +15,16 @@ reach for.
    verifiable value substitution: fetch a new hash, substitute a literal
    version/hash string, verify with a scoped `nix build`, commit. In scope
    today: **claude-code, codex-openai, uv, trailbase, igir, dcg, bombadil,
-   aws-cdk-cli, mise** (prebuilt binaries), and **beads, c4, hey-cli**
+   aws-cdk-cli, mise, ngrok, aerospace** (prebuilt binaries), and **beads, c4, hey-cli**
    (Go-source overlays; one extra automated step to resolve `vendorHash`
    from a build-error probe). `go` is no longer in this tier — see below.
 3. **Detection automated, application manual** — everything else:
    **yt-dlp/yt-dlp-ejs** (needs human review of `curl_cffi` version bounds
-   in release notes), **ngrok** (its overlay declares a separate `version =
-   "X";` per platform block rather than one shared value — six matches, not
-   one — so `bump-overlays` *attempts* it, but `bump_version_string()`'s
-   safety net requires exactly one match, correctly rejects the substitution,
-   and reverts the file cleanly via `git checkout --`; it shows up under
-   "Failed", not "Skipped". No structured single-URL data exists to fix this
-   without restructuring the overlay itself). For these, follow
-   `docs/overlay-update-routine.md` by hand.
+   in release notes). For these, follow `docs/overlay-update-routine.md` by hand.
+
+**aerospace needs you after each bump.** A new version is a new store path, and macOS then
+drops AeroSpace's Accessibility permission: it stops managing windows until you grant it
+again (the `aerospace-server` health check notifies you and says how).
 
 **Source-override overlays are automated too** (tmux, btop, llama-cpp,
 tmux-resurrect — `update_type: "source-override"`): `bump-overlays` substitutes
@@ -104,18 +101,13 @@ and watch the output, rather than trusting it blind in a larger batch run.
 
 ## Extending the automation later
 
-A package can move from "manual" (tier 3) to "mechanical" (tier 2) once its
-overlay file has exactly one `version = "X";` assignment (plus exactly one
-`hash =`/`sha256 =` field per platform) — the invariant
-`bump_version_string()`'s safety net checks. Note that `update_type` alone
-isn't sufficient: it only gates whether `bump-overlays` *attempts* a
-package, not whether the attempt succeeds. ngrok's `update_type` already
-matches the mechanical set, but its overlay still declares 6 separate
-`version = "3.39.10";` assignments (one per platform block) rather than one
-shared value, so every attempt fails the single-match check. Moving it to
-tier 2 in practice would mean refactoring `overlays/20-ngrok.nix` to a
-single shared `version` (as trailbase/igir/dcg already do), not an
-`updates.json` change.
+A package moves from "manual" (tier 3) to "mechanical" (tier 2) by giving it a
+`prebuilt-*` `update_type` in `updates.json`. Its overlay must have exactly one
+`version = "X";` assignment, shared by all platforms, and one
+`hash =`/`sha256 =` field per platform. `bump_version_string()` refuses
+anything else, and `scripts/check-overlay-manifest.sh` (part of `nix flake
+check`) reports it before a bump ever fails. `fix-hashes` reads the same
+manifest, so there is no second list to update.
 
 ## Relationship to the daily launchd job
 

@@ -1,4 +1,4 @@
-# ngrok overlay – bump to 3.39.12 until nixpkgs catches up
+# ngrok overlay – tracks the latest stable build, ahead of nixpkgs
 
 final: prev:
 
@@ -10,34 +10,30 @@ let
     unzip
     ;
 
+  version = "3.39.17"; # one version for every platform, so bump-overlays can update it
+
   versions = {
     "linux-386" = {
-      version = "3.39.17";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-386.tgz";
       sha256 = "sha256-5sem+rdPrTq15gN7B+JvuEHKl04uSbkEWHBPH5uO98g=";
     };
     "linux-amd64" = {
-      version = "3.39.17";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz";
       sha256 = "sha256-3QnecXszBf3sFtekWVvFHLN057wLweifTog37Puaswg=";
     };
     "linux-arm" = {
-      version = "3.39.17";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm.tgz";
       sha256 = "sha256-jVH/HRhWC4Mh8U9EtgOvjqI24Ih9eZDCFiwBA0enE3w=";
     };
     "linux-arm64" = {
-      version = "3.39.17";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm64.tgz";
       sha256 = "sha256-1S61vRcp/j0AJf3tu7hTC3rNJHVp7CsuUE2B7GJu8W8=";
     };
     "darwin-amd64" = {
-      version = "3.39.17";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-darwin-amd64.zip";
       sha256 = "sha256-H99IFVb2GCXr1Wo2nuLBB2wIf3W77m7/029LwSAxvFM=";
     };
     "darwin-arm64" = {
-      version = "3.39.17";
       url = "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-darwin-arm64.zip";
       sha256 = "sha256-jQ8hkR3TfIHAfZCwo9BaZDoQV4ZF6Y7dGF+ljQkg7tQ=";
     };
@@ -82,7 +78,7 @@ in
   # step — while keeping the parent's buildPhase (chmod +x) and installPhase
   # (install -D ngrok $out/bin/ngrok) — is enough; no hash changes needed.
   ngrok = prev.ngrok.overrideAttrs (old: {
-    inherit (versionInfo) version;
+    inherit version;
     src = fetchurl { inherit (versionInfo) url sha256; };
     nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ lib.optionals isZip [ unzip ];
     unpackPhase = ''

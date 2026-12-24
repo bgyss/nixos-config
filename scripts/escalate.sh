@@ -319,7 +319,7 @@ fi
 # bumped.
 #
 # Comment lines are excluded from this check (audited against every overlay
-# in the repo): 55-go.nix, 20-ngrok.nix and 96-tmux.nix each carry a header
+# in the repo): 55-go.nix and 96-tmux.nix each carry a header
 # comment that hardcodes the currently-pinned version in prose ("bump to
 # 1.26.5 until nixpkgs catches up"), and 91-yt-dlp.nix's yt-dlp-ejs section
 # has narrative comments hardcoding its current version ("Bump yt-dlp-ejs to

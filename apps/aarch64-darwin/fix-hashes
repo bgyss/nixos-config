@@ -22,7 +22,7 @@ total=0
 fixed=0
 errors=0
 
-# Extract (url, hash) pairs from a nix overlay file.
+# Extract (url, hash, fetcher) rows from a nix overlay file.
 # Handles both `hash = "sha256-..."` and `sha256 = "sha256-..."` attribute names.
 # Substitutes the `version` and `base` Nix variables into URLs (e.g. ${version} -> "1.2.3").
 extract_pairs() {
@@ -40,20 +40,26 @@ base = base_match.group(1) if base_match else ""
 # Substitute version in base (e.g. base might contain ${version})
 base = base.replace("${version}", version)
 
+fetcher = "fetchzip" if re.search(r'\bfetchzip\b', text) else "fetchurl"
 urls   = re.findall(r'url\s*=\s*"([^"]+)"', text)
 hashes = re.findall(r'(?:hash|sha256)\s*=\s*"(sha256-[^\s"]+)"', text)
 for u, h in zip(urls, hashes):
     u = u.replace("${version}", version)
     u = u.replace("${base}", base)
-    print(u + "\t" + h)
+    print(u + "\t" + h + "\t" + fetcher)
 PYEOF
 }
 
-# Compute SRI sha256 for a URL using plain fetchurl semantics (hash of the file, not unpacked).
+# Compute the SRI sha256 the overlay's fetcher expects: fetchurl hashes the file,
+# fetchzip the unpacked contents.
 sri_for_url() {
-  local url="$1"
+  local url="$1" fetcher="$2"
   local raw
-  raw=$(nix-prefetch-url "$url" 2>/dev/null)
+  if [[ "$fetcher" == "fetchzip" ]]; then
+    raw=$(nix-prefetch-url --unpack "$url" 2>/dev/null)
+  else
+    raw=$(nix-prefetch-url "$url" 2>/dev/null)
+  fi
   nix hash convert --hash-algo sha256 --to sri "$raw"
 }
 
@@ -67,14 +73,14 @@ check_overlay() {
   [[ -z "$pairs" ]] && return 0
 
   echo -e "${YELLOW}--- $overlay ---${NC}"
-  while IFS=$'\t' read -r url current_hash; do
+  while IFS=$'\t' read -r url current_hash fetcher; do
     ((total++)) || true
     local label
     label=$(basename "$url")
     echo -n "  $label ... "
 
     local actual_hash
-    if actual_hash=$(sri_for_url "$url" 2>/dev/null); then
+    if actual_hash=$(sri_for_url "$url" "$fetcher" 2>/dev/null); then
       if [[ "$actual_hash" == "$current_hash" ]]; then
         echo -e "${GREEN}ok${NC}"
       else
@@ -91,20 +97,14 @@ check_overlay() {
   done <<< "$pairs"
 }
 
-# Overlays with pinned hashes for prebuilt binaries.
-# Add new overlays here when introducing a prebuilt-binary package.
-PINNED_OVERLAYS=(
-  "20-ngrok.nix"
-  "25-uv.nix"
-  "30-mise.nix"
-  "40-codex-openai.nix"
-  "41-claude-code.nix"
-  "50-trailbase.nix"
-  "55-go.nix"
-  "70-igir.nix"
-  "91-dcg.nix"
-  "95-aws-cdk-cli.nix"
-)
+# Overlays with pinned hashes for prebuilt binaries, taken from the manifest: a
+# separate list here left bombadil and aerospace out, so their bumps kept the old
+# hash and failed.
+PINNED_OVERLAYS=()
+while IFS= read -r file; do
+  PINNED_OVERLAYS+=("$file")
+done < <(jq -r '.packages[] | select(.update_type | startswith("prebuilt-")) | .overlay | ltrimstr("overlays/")' \
+  "$FLAKE_DIR/overlays/updates.json")
 
 echo "Checking hashes in prebuilt-binary overlays (this downloads each artifact)..."
 echo ""

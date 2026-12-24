@@ -54,6 +54,14 @@ while IFS=$'\t' read -r name overlay ver; do
     || err "package '$name' current_version '$ver' not found in $overlay (manifest/tree drift)"
 done < <(jq -r '.packages[] | [.name, .overlay, .current_version] | @tsv' "$MANIFEST")
 
+# 4b. bump-overlays updates a prebuilt package by replacing its one
+# `version = "<current_version>"`; with several, every bump of it fails.
+while IFS=$'\t' read -r name overlay ver; do
+  [[ -f "$ROOT/$overlay" ]] || continue
+  n="$(grep -oE "version[[:space:]]*=[[:space:]]*\"${ver//./\\.}\"" "$ROOT/$overlay" | wc -l | tr -d ' ')"
+  [[ "$n" == 1 ]] || err "package '$name' has $n 'version = \"$ver\"' assignments in $overlay (bump-overlays needs exactly 1)"
+done < <(jq -r '.packages[] | select(.update_type // "" | startswith("prebuilt-")) | [.name, .overlay, .current_version] | @tsv' "$MANIFEST")
+
 # 5. Frozen-input tracking: each pinned_inputs[] entry needs the agent fields
 # so a freeze is a decision with an exit, not silent drift (F3 / §5.2).
 while IFS=$'\t' read -r name missing; do

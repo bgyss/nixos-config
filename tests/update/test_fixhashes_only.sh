@@ -84,5 +84,32 @@ echo "$out" | grep -q -- "--- 25-uv.nix ---" || { echo "FAIL: Test 6 - uv not in
 echo "$out" | grep -q -- "--- 20-ngrok.nix ---" && { echo "FAIL: Test 6 - ngrok processed despite --only"; exit 1; }
 echo "PASS: Test 6 - multiple --only names work"
 
+# Test 7: every prebuilt overlay in the manifest is re-hashed, with the hash its own
+# fetcher expects: fetchzip (aerospace) hashes the unpacked archive, fetchurl the file.
+# Runs on a copy of the overlays with the real parser, because this one edits them.
+COPY="$STUB/repo"
+mkdir -p "$COPY"
+cp -R "$REPO/overlays" "$COPY/overlays"
+touch "$COPY/flake.nix"
+rm "$STUB/python3"
+cat > "$STUB/nix-prefetch-url" <<'STUBEOF'
+#!/usr/bin/env bash
+if [[ "$1" == --unpack ]]; then echo unpacked; else echo file; fi
+STUBEOF
+cat > "$STUB/nix" <<'STUBEOF'
+#!/usr/bin/env bash
+echo "sha256-${*: -1}="   # nix hash convert ... <raw>
+STUBEOF
+out="$(PATH="$STUB:$PATH" NIXOS_CONFIG_REPO="$COPY" bash "$REPO/apps/aarch64-darwin/fix-hashes" 2>&1)" \
+  || { echo "$out"; echo "FAIL: Test 7 - fix-hashes failed"; exit 1; }
+while read -r file; do
+  want=file
+  grep -q fetchzip "$COPY/$file" && want=unpacked
+  got="$(grep -oE '"sha256-[^"]+"' "$COPY/$file" | sort -u)"
+  [[ "$got" == "\"sha256-$want=\"" ]] || { echo "FAIL: Test 7 - $file has $got, want only sha256-$want="; exit 1; }
+done < <(jq -r '.packages[] | select(.update_type | startswith("prebuilt-")) | .overlay' "$REPO/overlays/updates.json")
+grep -q unpacked "$COPY/overlays/42-aerospace.nix" || { echo "FAIL: Test 7 - aerospace not hashed unpacked"; exit 1; }
+echo "PASS: Test 7 - every prebuilt overlay is re-hashed the way its fetcher expects"
+
 echo ""
 echo "PASS: all tests passed - test_fixhashes_only"

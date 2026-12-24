@@ -41,12 +41,12 @@ These overlays fetch pre-built binaries directly from upstream. The update proce
    `{version}` with the new version string.
 3. Fetch the new hash for each URL:
    ```bash
-   # For archives (tar.gz, zip):
-   nix-prefetch-url --unpack <URL> 2>/dev/null \
+   # Overlay uses fetchurl (nearly all of them, archives included):
+   nix-prefetch-url <URL> 2>/dev/null \
      | xargs nix hash convert --hash-algo sha256 --to sri
 
-   # For plain binaries (no archive, like claude-code):
-   nix-prefetch-url <URL> 2>/dev/null \
+   # Overlay uses fetchzip (aerospace):
+   nix-prefetch-url --unpack <URL> 2>/dev/null \
      | xargs nix hash convert --hash-algo sha256 --to sri
    ```
 4. Replace `hash =`, `sha256 =`, or the per-platform `hash =` fields in the overlay with the
@@ -172,22 +172,14 @@ auto-update without reading the overlay carefully.
 
 ---
 
-### Semi-automated overlays — detection is automatic, applying updates is not
+### ngrok, and overlays to leave alone
 
-**ngrok** (`overlays/20-ngrok.nix`): Uses stable CDN URLs (`bin.equinox.io`) without versioned
+**ngrok** (`overlays/20-ngrok.nix`): uses stable CDN URLs (`bin.equinox.io`) without versioned
 release pages, but the darwin-arm64 "stable" URL always serves the latest build. Step 1
 downloads it and runs `ngrok version` to detect the current upstream version automatically
-(`ngrok-binary` check method). If it reports outdated, update all 6 platform hashes:
-```bash
-for plat in linux-386 linux-amd64 linux-arm linux-arm64 darwin-amd64 darwin-arm64; do
-  ext=tgz; [[ "$plat" == darwin-* ]] && ext=zip
-  url="https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-${plat}.${ext}"
-  nix-prefetch-url --unpack "$url" 2>/dev/null | xargs nix hash convert --hash-algo sha256 --to sri
-done
-```
-Update the `version` and `sha256` fields for each platform entry in the overlay, and bump
-`current_version` in `overlays/updates.json`. Skip auto-applying in automated runs — do this
-step manually.
+(`ngrok-binary` check method). `bump-overlays` does the rest. By hand: set `version`, run
+`nix run .#fix-hashes -- --only ngrok` to refresh all six platform hashes, and set
+`current_version` in `overlays/updates.json`.
 
 **Skip list** (build fixes, not version-pinned — never modify in automated runs):
 - `10-feather-font.nix` — intentionally pinned to v1.0
@@ -291,7 +283,7 @@ actually bump one.
 This design separates cheap, safe read-only checks from privileged system activation, and the
 manual routine above is still the only path for every overlay outside the automated set:
 anything whose bump isn't a verified value substitution (mise's manual paths, yt-dlp,
-ngrok, `go` minor/major bumps). The `source-override` overlays (tmux, btop, llama-cpp,
+`go` minor/major bumps). The `source-override` overlays (tmux, btop, llama-cpp,
 tmux-resurrect) are automated by `bump-overlays` — the recipes below are the manual fallback.
 
 ## Quarantine and the automated bump path

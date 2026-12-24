@@ -160,7 +160,7 @@
         "method": "ngrok-binary"
       },
       "update_type": "prebuilt-binary-multiplatform",
-      "notes": "Uses stable CDN URLs from bin.equinox.io — no versioned GitHub releases page, but the darwin-arm64 stable URL always serves the latest build. Check script downloads it and runs `ngrok version` to detect the current upstream version. Updating still requires manually fetching all six platform hashes."
+      "notes": "Uses stable CDN URLs from bin.equinox.io — no versioned GitHub releases page, but the darwin-arm64 stable URL always serves the latest build. Check script downloads it and runs `ngrok version` to detect the current upstream version."
     },
     {
       "name": "c4",

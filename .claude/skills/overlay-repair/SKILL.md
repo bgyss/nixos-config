@@ -54,10 +54,10 @@ worktree silently wedges every future run.
 ## Getting a hash
 
 ```bash
-# Archives (tar.gz, tar.xz, zip):
-nix-prefetch-url --unpack <url>
-# Single prebuilt binaries:
+# Overlay uses fetchurl (hashes the file as downloaded, archive or not):
 nix-prefetch-url <url>
+# Overlay uses fetchzip or fetchFromGitHub (hashes the unpacked contents):
+nix-prefetch-url --unpack <url>
 # Then convert to SRI:
 nix hash convert --hash-algo sha256 --to sri <raw-hash>
 ```
