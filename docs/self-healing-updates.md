@@ -28,6 +28,12 @@ script in the checkout and contains no `/nix/store` path. Activation unloads eve
 plist changed, and this agent is the one running the activation: a changed plist kills the
 switch half-way, as happened on 2026-12-23.
 
+With the lid closed on battery, the script waits for power or an open lid before each step.
+macOS otherwise lets it run for a few seconds between long sleeps, which stretched the runs
+of 2026-12-20 to 22 to between 3 and 11 hours. While it waits,
+`logs/nixos-auto-update.out.log` says so. Each step runs under `caffeinate`, so the Mac does
+not fall asleep half-way.
+
 **Step 1 — `scheduled-check --propose-only`** (also the bare/no-argument default — this is
 deliberate, so a launchd agent invoking the script with no arguments can never activate by
 accident):
