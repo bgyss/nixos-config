@@ -267,7 +267,7 @@
     {
       "name": "bombadil",
       "overlay": "overlays/93-bombadil.nix",
-      "current_version": "0.8.1",
+      "current_version": "0.9.0",
       "check": {
         "method": "github-release",
         "repo": "antithesishq/bombadil"

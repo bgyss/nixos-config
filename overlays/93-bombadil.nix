@@ -8,21 +8,21 @@ final: prev:
 let
   inherit (prev) fetchurl lib stdenvNoCC;
 
-  version = "0.8.1";
+  version = "0.9.0";
   base = "https://github.com/antithesishq/bombadil/releases/download/v${version}";
 
   versions = {
     "aarch64-darwin" = {
       url = "${base}/bombadil-aarch64-darwin";
-      sha256 = "sha256-nsui6SRhLkA3AZdVgOH2G0yuHiwVIaqjpNZcL/2njYk=";
+      sha256 = "sha256-AyqJmCKQ5BcPBO9yO4dz1FLq57GOAO63x777OhIJqDc=";
     };
     "aarch64-linux" = {
       url = "${base}/bombadil-aarch64-linux";
-      sha256 = "sha256-kpC0Q6orsXkYepNpdMkxTcADGbh8FA1t4PISfV5BBRw=";
+      sha256 = "sha256-jjIDtg3QckNjc7CH5tbaiJRgBSoLFz73VACgUb+9i6c=";
     };
     "x86_64-linux" = {
       url = "${base}/bombadil-x86_64-linux";
-      sha256 = "sha256-Wndv9Hv3QI3aOHir0TuOd1e98F7DpySfy5W5dkGBAj8=";
+      sha256 = "sha256-jF1KKWOihWkx8yUWMMVie4tehM0cXwLwGY9tsjwAt6Q=";
     };
   };
 
