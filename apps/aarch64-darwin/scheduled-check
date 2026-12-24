@@ -140,6 +140,17 @@ trap 'commit_ledger; archive_run_log' EXIT
 # --activate-only <sha>: the privileged tail. activate -> health -> rollback
 # on failure -> mirror on success.
 # ═══════════════════════════════════════════════════════════════════════════
+
+# Would activating <sha> replace the plist of the launchd agent this runs in?
+# Same comparison nix-darwin makes. A failed build answers no: `activate` then
+# hits the same failure and reports it.
+agent_plist_changes() { # <sha>
+  local system plist="Library/LaunchAgents/${NIXOS_CONFIG_AGENT}.plist"
+  system="$(nix build --no-link --print-out-paths \
+    "git+file://${FLAKE_DIR}?rev=$1&allRefs=1#${FLAKE_SYSTEM_ATTR}" 2>>"$RUN_LOG")" || return 1
+  ! cmp -s "$system/user/$plist" "$HOME/$plist"
+}
+
 run_activate_only() {
   local sha="$1" before
 
@@ -176,6 +187,16 @@ run_activate_only() {
                   | select(.retry_policy=="frozen")
                   | "\(.name)\t\(.blocked_version)"' \
              "$FLAKE_DIR/overlays/quarantine.json" 2>/dev/null)
+
+  # Activation unloads every agent whose plist changed. If that is the agent
+  # this runs in (scripts/auto-update-agent.sh sets the variable), launchd kills
+  # the switch half-way (2026-12-23), so leave that revision to a terminal.
+  if [[ -n "${NIXOS_CONFIG_AGENT:-}" ]] && agent_plist_changes "$sha"; then
+    echo "scheduled-check: ${sha:0:7} changes the $NIXOS_CONFIG_AGENT plist — not activating from inside it" >>"$RUN_LOG"
+    notify "nixos-config: action needed" \
+      "${sha:0:7} changes the updater itself — run 'nix run .#build-switch' in $FLAKE_DIR"
+    exit 1
+  fi
 
   before="$(git rev-parse HEAD 2>/dev/null)"
 

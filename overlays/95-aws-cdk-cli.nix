@@ -19,7 +19,7 @@ let
     nodejs
     makeWrapper
     ;
-  version = "2.1151.0";
+  version = "2.1152.0";
 in
 {
   aws-cdk-cli = stdenvNoCC.mkDerivation {
@@ -28,7 +28,7 @@ in
 
     src = fetchurl {
       url = "https://registry.npmjs.org/aws-cdk/-/aws-cdk-${version}.tgz";
-      sha256 = "sha256-scHGjs4Y6j2PokxqBP6OcrMn/NLJdvsjnivb8oNu0YM=";
+      sha256 = "sha256-GnDbuwqaWjtihdTkMTdikMqmmYGB/1ZrHLROvRx/2dM=";
     };
 
     sourceRoot = "package";

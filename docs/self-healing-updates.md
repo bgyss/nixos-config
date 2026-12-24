@@ -14,13 +14,19 @@ below before assuming silence means the automation isn't running.
 
 The pipeline is `launchd.user.agents.nixos-auto-update` (label `org.nixos.nixos-auto-update`,
 declared in `hosts/darwin/default.nix`) — a **user** agent, not a root daemon. It fires at
-09:00 and runs two `scheduled-check` invocations back to back:
+09:00 and runs `scripts/auto-update-agent.sh`, which makes two `scheduled-check` calls back to
+back:
 
 ```
 nix run "$REPO#scheduled-check" -- --propose-only
 # on success, if a revision was built:
 nix run "$REPO#scheduled-check" -- --activate-only <sha>
 ```
+
+The agent's plist must stay the same from one generation to the next, so it points at that
+script in the checkout and contains no `/nix/store` path. Activation unloads every agent whose
+plist changed, and this agent is the one running the activation: a changed plist kills the
+switch half-way, as happened on 2026-12-23.
 
 **Step 1 — `scheduled-check --propose-only`** (also the bare/no-argument default — this is
 deliberate, so a launchd agent invoking the script with no arguments can never activate by
@@ -54,7 +60,9 @@ This half is unprivileged (no `sudo`) and never touches `/run/current-system`.
 automatically, reading the sha from `logs/proposed-revision`; it is the only path that ever
 switches the live system):
 
-1. `activate <sha>` — `sudo darwin-rebuild switch --flake git+file://...?rev=<sha>`.
+1. `activate <sha>` — `sudo darwin-rebuild switch --flake git+file://...?rev=<sha>`. If the
+   revision changes the agent's own plist (someone edited its definition), this is refused
+   with an "action needed" notification; run `nix run .#build-switch` from a terminal instead.
 2. `scripts/post-activate-health.sh` — package-version and launchd-agent assertions
    (`overlays/health-checks.json`), plus warn-only `warn_checks[]` (currently: the AeroSpace
    server answers, since a new store path drops its Accessibility grant). A failing warn
@@ -398,6 +406,14 @@ listing logic; run it with `sudo` in front, or from a terminal where you can ans
 password prompt.
 
 ## Troubleshooting
+
+**An activation was cut off half-way** (the log in `logs/runs/` stops mid-switch, or the agent
+is no longer loaded). Compare the running system with the one that was set:
+```bash
+readlink -f /run/current-system /nix/var/nix/profiles/system
+```
+If they differ, `nix run .#build-switch` from a terminal finishes the switch and reloads the
+agent.
 
 **`bump-overlays` exits 3 immediately, refusing to run.**
 It refuses to start whenever `overlays/` has *any* uncommitted changes — this is a hard

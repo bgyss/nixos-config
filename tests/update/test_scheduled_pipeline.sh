@@ -394,4 +394,40 @@ run "$d" "$s" --activate-only "$sha" "unexpected-extra-arg" && rc=0 || rc=$?
 grep -q "activate" "$d/order.log" 2>/dev/null && fail "case8c: activated despite a trailing argument"
 rm -rf "$d" "$s"
 
+# === Case 9: a revision that changes the updater's own plist ===============
+# Activation unloads agents whose plist changed, so activating such a revision
+# from inside the agent kills the switch half-way (2026-12-23).
+LABEL=org.nixos.nixos-auto-update
+setup_plists() { # <installed plist> <plist in the new system> -> sets d, s, sha
+  d="$(setup nothing)"; s="$(stubs "$d" ok)"
+  mkdir -p "$d/home/Library/LaunchAgents" "$d/system/user/Library/LaunchAgents"
+  echo "$1" > "$d/home/Library/LaunchAgents/$LABEL.plist"
+  echo "$2" > "$d/system/user/Library/LaunchAgents/$LABEL.plist"
+  printf '#!/usr/bin/env bash\n[[ "$1" == build ]] && echo "%s/system"\nexit 0\n' "$d" > "$s/nix"
+  sha="$(git -C "$d" rev-parse HEAD)"
+}
+
+# 9a: inside the agent, plist differs -> no activation, and the user is told.
+setup_plists old new
+HOME="$d/home" NIXOS_CONFIG_AGENT="$LABEL" run "$d" "$s" --activate-only "$sha" && rc=0 || rc=$?
+[[ $rc -eq 1 ]] || { cat "$d/run.log"; fail "case9a: expected exit 1, got $rc"; }
+grep -q "activate" "$d/order.log" 2>/dev/null && fail "case9a: activated a revision that unloads the running agent"
+grep -q "build-switch" "$d/notify.log" 2>/dev/null || fail "case9a: notification does not say how to finish by hand"
+rm -rf "$d" "$s"
+
+# 9b: inside the agent, plist unchanged -> activates as usual, silently.
+setup_plists same same
+HOME="$d/home" NIXOS_CONFIG_AGENT="$LABEL" run "$d" "$s" --activate-only "$sha" && rc=0 || rc=$?
+[[ $rc -eq 0 ]] || { cat "$d/run.log"; fail "case9b: expected exit 0, got $rc"; }
+[[ "$(tr '\n' ' ' < "$d/order.log")" == *"activate health sync"* ]] || fail "case9b: did not activate"
+[[ ! -s "$d/notify.log" ]] || { cat "$d/notify.log"; fail "case9b: notified on a healthy activation"; }
+rm -rf "$d" "$s"
+
+# 9c: from a terminal, plist differs -> safe, so it activates.
+setup_plists old new
+HOME="$d/home" NIXOS_CONFIG_AGENT="" run "$d" "$s" --activate-only "$sha" && rc=0 || rc=$?
+[[ $rc -eq 0 ]] || { cat "$d/run.log"; fail "case9c: expected exit 0, got $rc"; }
+grep -q "activate" "$d/order.log" || fail "case9c: refused an activation that was not run by the agent"
+rm -rf "$d" "$s"
+
 echo "PASS: test_scheduled_pipeline"

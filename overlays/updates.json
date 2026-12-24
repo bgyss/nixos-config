@@ -19,7 +19,7 @@
     {
       "name": "codex-openai",
       "overlay": "overlays/40-codex-openai.nix",
-      "current_version": "0.179.0",
+      "current_version": "0.180.0",
       "check": {
         "method": "github-release",
         "repo": "openai/codex",
@@ -155,7 +155,7 @@
     {
       "name": "ngrok",
       "overlay": "overlays/20-ngrok.nix",
-      "current_version": "3.39.16",
+      "current_version": "3.39.17",
       "check": {
         "method": "ngrok-binary"
       },
@@ -231,7 +231,7 @@
     {
       "name": "aws-cdk-cli",
       "overlay": "overlays/95-aws-cdk-cli.nix",
-      "current_version": "2.1151.0",
+      "current_version": "2.1152.0",
       "check": {
         "method": "npm",
         "package": "aws-cdk"

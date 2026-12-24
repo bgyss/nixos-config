@@ -149,8 +149,6 @@
   # from-scratch agent process sees), and the rest of this file already
   # hardcodes `/Users/${user}/...` for exactly this kind of
   # environment-independence (see the ssh-key/aws-credentials paths above).
-  # `nix` itself is still invoked by absolute store path, same as the emacs
-  # agent does for `pkgs.emacs`.
   # Weekly Homebrew cask upgrade, kept out of `homebrew.onActivation.upgrade`
   # (see the comment there): scripts/cask-upgrade.sh upgrades each outdated
   # cask on its own, so one failing cask can't abort a rebuild or its siblings.
@@ -187,18 +185,16 @@
   };
 
   launchd.user.agents.nixos-auto-update = {
-    script = ''
-      set -uo pipefail
-      REPO=/Users/${user}/nixos-config
-      export NIXOS_CONFIG_REPO="$REPO" # locate_flake() uses this, not the network-dependent registry
-      ${pkgs.nix}/bin/nix run "$REPO#scheduled-check" -- --propose-only
-      rc=$?
-      [ $rc -ne 0 ] && exit $rc
-      rev="$(cat "$REPO/logs/proposed-revision" 2>/dev/null)"
-      [ -z "$rev" ] && exit 0   # nothing proposed; nothing to activate
-      exec ${pkgs.nix}/bin/nix run "$REPO#scheduled-check" -- --activate-only "$rev"
-    '';
     serviceConfig = {
+      # Not `script`: that puts a store path in the plist, which then changes
+      # whenever nixpkgs' nix or bash does. Activation unloads agents whose plist
+      # changed, and this agent runs the activation, so on 2026-12-23 it killed
+      # its own switch half-way. If this block does change, scheduled-check
+      # refuses to activate from inside the agent: run build-switch by hand.
+      ProgramArguments = [
+        "/bin/bash"
+        "/Users/${user}/nixos-config/scripts/auto-update-agent.sh"
+      ];
       RunAtLoad = false;
       StartCalendarInterval = [
         {
