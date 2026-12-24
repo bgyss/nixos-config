@@ -74,6 +74,8 @@ in
       '';
       # User agent: repoint a pinned tile at the running ~/Library copy of the
       # same bundle ID (or back at the configured path if that copy is gone).
+      # It runs every 30 s, so it reads each list once and starts no process per
+      # app; doing both per app cost over an hour of CPU a day.
       #
       # Ghost tiles: after an activation replaces a launcher app, LaunchServices
       # can keep the dead launcher registered as "exited-with-subordinates"
@@ -82,41 +84,46 @@ in
       # app doesn't clear. Remove such idle ShipIt jobs (the updater re-creates
       # them on demand). A job with a live pid (mid-update) is left alone.
       followScript = ''
-        /usr/bin/lsappinfo list | /usr/bin/awk '
-          /^[0-9]+\)/ { x = 0 }
-          /exited-with-subordinates/ { x = 1 }
-          x && /loadedJobs:/ { if (match($0, /"[^"]*\.ShipIt"/)) print substr($0, RSTART + 1, RLENGTH - 2); x = 0 }
-        ' | while read -r job; do
-          /bin/launchctl list | /usr/bin/awk -v j="$job" '$3 == j && $1 == "-" { f = 1 } END { exit !f }' \
-            && /bin/launchctl remove "$job"
+        declare -A app=() copy=() # tile label -> configured path, bundle ID -> running copy
+        for p in ${appPaths}; do
+          name=''${p##*/}
+          app[''${name%.app}]=$p
         done
 
-        for p in ${appPaths}; do
-          bid=$(/usr/bin/defaults read "$p/Contents/Info" CFBundleIdentifier 2>/dev/null) || continue
-          name=$(/usr/bin/basename "$p" .app)
-          row=$(${dockutil} --list | /usr/bin/awk -F'\t' -v l="$name" '$1==l {print $1 "\t" $2; exit}')
-          [ -n "$row" ] || continue
-          label=''${row%%$'\t'*}
-          cur=$(printf '%s' "''${row#*$'\t'}" | /usr/bin/sed -e 's|^file://||' -e 's|%20| |g' -e 's|/$||')
-          # `lsappinfo list`, not `info -app`: the latter finds nothing when a
-          # stale registration of the launcher sits alongside the real copy.
-          running=$(/usr/bin/lsappinfo list | /usr/bin/awk -v b="$bid" \
-            '/bundleID=/ { ok = index($0, "bundleID=\"" b "\"") > 0 } ok && /bundle path=/ { print }' \
-            | /usr/bin/sed -n 's|.*bundle path="\(.*\)".*|\1|p' \
-            | /usr/bin/grep -F -m1 '${homeDir}/Library/' || true)
+        # `lsappinfo list`, not `info -app`: the latter finds nothing when a
+        # stale registration of the launcher sits alongside the real copy.
+        while IFS=$'\t' read -r kind key path; do
+          if [ "$kind" = copy ]; then
+            : "''${copy[$key]:=$path}"
+          elif /bin/launchctl list | /usr/bin/awk -v j="$key" '$3 == j && $1 == "-" { f = 1 } END { exit !f }'; then
+            /bin/launchctl remove "$key"
+          fi
+        done < <(/usr/bin/lsappinfo list | /usr/bin/awk -F'"' -v lib='${homeDir}/Library/' '
+          /^ *[0-9]+\) / { id = ""; exited = 0 }
+          /bundleID="/ { id = $2 }
+          /bundle path="/ && id != "" && index($2, lib) == 1 { print "copy\t" id "\t" $2 }
+          /exited-with-subordinates/ { exited = 1 }
+          exited && /loadedJobs:/ && match($0, /"[^"]*\.ShipIt"/) { print "ghost\t" substr($0, RSTART + 1, RLENGTH - 2) }
+        ')
+
+        while IFS=$'\t' read -r label url _ _ id; do
+          path=''${app[''${label:-?}]:-}
+          [ -e "$path/Contents/Info.plist" ] || continue
+          app[$label]= # only the first tile with this label, like retarget-tile.py
+          cur=''${url#file://}
+          cur=''${cur%/}
+          cur=''${cur//%20/ }
+          # dockutil adds tiles without a bundle ID; the Dock usually fills it in.
+          [ -n "$id" ] || id=$(/usr/bin/defaults read "$path/Contents/Info" CFBundleIdentifier) || continue
           # Not running from ~/Library: always point back at the configured
           # launcher. The ~/Library copy still exists after the app quits, but
           # launching it directly (bypassing the launcher) silently does
           # nothing for Steam, so a tile left there is a dead button.
-          target=""
-          case "$running" in
-            '${homeDir}/Library/'*) target="$running" ;;
-            *) target="$p" ;;
-          esac
-          if [ -n "$target" ] && [ "$cur" != "$target" ]; then
-            ${pkgs.python3.interpreter} -I ${./retarget-tile.py} "$label" "$target" "$bid"
+          target=''${copy[$id]:-$path}
+          if [ "$cur" != "$target" ]; then
+            ${pkgs.python3.interpreter} -I ${./retarget-tile.py} "$label" "$target" "$id"
           fi
-        done
+        done < <(${dockutil} --list)
       '';
     in
     {
