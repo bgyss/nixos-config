@@ -31,19 +31,6 @@
         "verdict": "The src hash for v1.2.0 (sha256-dxhLLqhme7PI0HYjNCG+wWHeNPHSSjJqzazTp1inWiw=) is fine, and I bumped version, tag, src hash and updates.json current_version to 1.2.0. npmDepsHash could not be determined: the bump script found no 'got:' line, and my own builds never reached a hash check. One build with npmDepsHash blank exited 0 with empty output, which I could not explain. Two further builds with the old npmDepsHash (sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=) both failed inside llama-cpp-1.2.0-npm-deps.drv with 'couldn't fetch node_modules/... from registry.npmjs.org: [55] Failed sending data to the peer', a network error from the npm registry (different packages each time, so not a hash mismatch). The old hash is probably stale, because the 1.2.0 lockfile is being refetched, but I have no evidence either way. Not verified: any successful build of llama-cpp 1.2.0, and the correct npmDepsHash. A human or a later retry with a stable network should blank npmDepsHash, build, and copy the 'got:' hash, then confirm the build succeeds. The worktree currently holds the unverified 1.2.0 edit with the old npmDepsHash and should not be committed.",
         "at": "2026-12-21T02:07:15Z"
       }
-    },
-    {
-      "name": "bombadil",
-      "kind": "overlay",
-      "blocked_version": "0.9.0",
-      "known_good_version": "0.8.1",
-      "first_failed": "2026-12-20T21:59:08Z",
-      "last_attempt": "2026-12-22T18:31:50Z",
-      "attempts": 2,
-      "phase": "package-build",
-      "fingerprint": "hash-mismatch",
-      "error_excerpt": "-- bombadil: 0.8.1 -> 0.9.0\n  verification build failed:\nwarning: Git tree '/Users/briangyss/nixos-config' has uncommitted changes\nwarning: unable to download 'https://edge.cache.flakehub.com/5bdq7fnya1j6bbvkrzjh1gjp13w5r6yz.narinfo': Timeout was reached (28) Connection timed out after 178943 milliseconds; retrying in 58 ms (attempt 1/5)\nthese 2 derivations will be built:\n  <store>/bombadil-aarch64-darwin.drv\n  <store>/bombadil-0.9.0.drv\nbuilding '<store>/bombadil-aarch64-darwin.drv'...\nerror: hash mismatch in fixed-output derivation '<store>/bombadil-aarch64-darwin.drv':\n         specified: sha256-nsui6SRhLkA3AZdVgOH2G0yuHiwVIaqjpNZcL/2njYk=\n            got:    sha256-AyqJmCKQ5BcPBO9yO4dz1FLq57GOAO63x777OhIJqDc=\n❌ git+file:///Users/briangyss/nixos-config#darwinConfigurations.garmonbozia.pkgs.bombadil\nerror: Cannot build '<store>/bombadil-0.9.0.drv'.\n       Reason: 1 dependency failed.\n       Output paths:\n         <store>/bombadil-0.9.0",
-      "retry_policy": "retry-after:6"
     }
   ]
 }
