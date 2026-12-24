@@ -69,6 +69,21 @@ in
     };
 
     initContent = lib.mkBefore (builtins.readFile ./config/zsh/init.zsh);
+
+    # A full compinit (security check, scan for new completions) slows every
+    # shell. Run it once a day and after a rebuild, which touches both profile
+    # directories; otherwise -C just loads the dump.
+    completionInit = ''
+      autoload -U compinit
+      () {
+        local -a zdump=(''${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
+        if [[ $zdump -nt /nix/var/nix/profiles && $zdump -nt ~/.local/state/nix/profiles ]]; then
+          compinit -C
+        else
+          compinit && touch ''${ZDOTDIR:-$HOME}/.zcompdump
+        fi
+      }
+    '';
   };
 
   git = {

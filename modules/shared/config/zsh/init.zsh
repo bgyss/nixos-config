@@ -11,9 +11,17 @@ if [[ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix.sh
 fi
 
-# Homebrew (only for interactive shells)
+# Homebrew (only for interactive shells). These lines are the output of
+# `brew shellenv zsh`, inlined because running brew costs every shell ~25 ms.
 if [[ -o interactive ]] && [[ -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null)"
+  export HOMEBREW_PREFIX="/opt/homebrew";
+  export HOMEBREW_CELLAR="/opt/homebrew/Cellar";
+  export HOMEBREW_REPOSITORY="/opt/homebrew/Library/.homebrew-is-managed-by-nix";
+  fpath[1,0]="/opt/homebrew/share/zsh/site-functions";
+  export FPATH;
+  export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}";
+  [ -z "${MANPATH-}" ] || { export MANPATH="${MANPATH%"${MANPATH##*[!:]}"}"; export MANPATH=":${MANPATH#"${MANPATH%%[!:]*}"}"; };
+  export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}";
 fi
 
 # Prepend user package/bin directories to PATH
@@ -104,8 +112,8 @@ EOF
 # brew completions: only extend fpath here. Home Manager's zsh module runs
 # compinit once, later, after every fpath entry is in place — calling it here
 # as well made each shell rebuild ~/.zcompdump twice more.
-if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
+if [[ -d /opt/homebrew/share/zsh-completions ]]; then
+  FPATH=/opt/homebrew/share/zsh-completions:$FPATH
 fi
 
 # OpenAI API key, decrypted at activation by agenix (see secrets/secrets.nix)

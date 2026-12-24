@@ -10,14 +10,10 @@ let
 in
 {
 
-  ".zprofile" = {
-    text = ''
-      # Homebrew (only for interactive shells)
-      if [[ -o interactive ]] && [[ -x /opt/homebrew/bin/brew ]]; then
-        eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null)"
-      fi
-    '';
-  };
+  # Replaces Home Manager's own .zprofile, so login shells (every tmux pane) do not load
+  # the session variables it sets: EDITOR, VISUAL, ANDROID_HOME, JAVA_HOME, ... Delete this
+  # entry to give them those. Homebrew's variables come from config/zsh/init.zsh.
+  ".zprofile".text = "";
 
   # Raycast script so that "Run Emacs" is available and uses Emacs daemon
   "${xdg_dataHome}/bin/emacsclient" = {
