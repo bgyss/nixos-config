@@ -6,14 +6,14 @@ final: prev:
 
 let
   inherit (prev) fetchzip;
-  version = "0.22.1-Beta";
+  version = "0.23.0-Beta";
 in
 {
   aerospace = prev.aerospace.overrideAttrs (old: {
     inherit version;
     src = fetchzip {
       url = "https://github.com/nikitabobko/AeroSpace/releases/download/v${version}/AeroSpace-v${version}.zip";
-      hash = "sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=";
+      hash = "sha256-4qrUipy0/Macwv6Pz3ByNPpT2m/kpl2kCj+QzeBvA44=";
     };
   });
 }
