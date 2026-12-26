@@ -100,6 +100,15 @@ cat > "$STUB/nix" <<'STUBEOF'
 #!/usr/bin/env bash
 echo "sha256-${*: -1}="   # nix hash convert ... <raw>
 STUBEOF
+# Like GNU sed, refuse macOS's "-i ''": whichever sed is on PATH has to work.
+REAL_SED="$(command -v sed)"
+export REAL_SED
+cat > "$STUB/sed" <<'STUBEOF'
+#!/usr/bin/env bash
+if [[ "$1" == -i && -z "$2" ]]; then echo "sed: can't read $3" >&2; exit 2; fi
+exec "$REAL_SED" "$@"
+STUBEOF
+chmod +x "$STUB/sed"
 out="$(PATH="$STUB:$PATH" NIXOS_CONFIG_REPO="$COPY" bash "$REPO/apps/aarch64-darwin/fix-hashes" 2>&1)" \
   || { echo "$out"; echo "FAIL: Test 7 - fix-hashes failed"; exit 1; }
 while read -r file; do
@@ -109,6 +118,7 @@ while read -r file; do
   [[ "$got" == "\"sha256-$want=\"" ]] || { echo "FAIL: Test 7 - $file has $got, want only sha256-$want="; exit 1; }
 done < <(jq -r '.packages[] | select(.update_type | startswith("prebuilt-")) | .overlay' "$REPO/overlays/updates.json")
 grep -q unpacked "$COPY/overlays/42-aerospace.nix" || { echo "FAIL: Test 7 - aerospace not hashed unpacked"; exit 1; }
+[[ -z "$(find "$COPY/overlays" -name '*.bak')" ]] || { echo "FAIL: Test 7 - left a .bak file"; exit 1; }
 echo "PASS: Test 7 - every prebuilt overlay is re-hashed the way its fetcher expects"
 
 echo ""

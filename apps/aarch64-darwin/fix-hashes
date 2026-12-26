@@ -87,7 +87,9 @@ check_overlay() {
         echo -e "${RED}stale${NC}"
         echo "    old: $current_hash"
         echo "    new: $actual_hash"
-        sed -i '' "s|${current_hash}|${actual_hash}|g" "$file"
+        # -i.bak works with macOS and GNU sed (the dev shell has GNU); -i '' only with macOS.
+        sed -i.bak "s|${current_hash}|${actual_hash}|g" "$file"
+        rm -f "$file.bak"
         ((fixed++)) || true
       fi
     else

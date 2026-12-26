@@ -71,7 +71,7 @@ switches the live system):
    with an "action needed" notification; run `nix run .#build-switch` from a terminal instead.
 2. `scripts/post-activate-health.sh` — package-version and launchd-agent assertions
    (`overlays/health-checks.json`), plus warn-only `warn_checks[]` (currently: the AeroSpace
-   server answers, since a new store path drops its Accessibility grant). A failing warn
+   server answers, since a new store path drops its permission). A failing warn
    check prints `WARN:`, never triggers a rollback, and sends an "action needed" notification
    after an otherwise healthy activation.
 3. **On health-check failure**: `rollback` (to the immediately-previous generation), record a

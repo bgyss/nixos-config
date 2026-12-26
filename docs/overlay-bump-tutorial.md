@@ -23,8 +23,9 @@ reach for.
    in release notes). For these, follow `docs/overlay-update-routine.md` by hand.
 
 **aerospace needs you after each bump.** A new version is a new store path, and macOS then
-drops AeroSpace's Accessibility permission: it stops managing windows until you grant it
-again (the `aerospace-server` health check notifies you and says how).
+drops AeroSpace's permission to control windows: it stops managing them until you grant it
+again (the `aerospace-server` health check notifies you and says how). Since macOS 27.3 that
+is under Privacy & Security > System & App Protection Override, no longer Accessibility.
 
 **Source-override overlays are automated too** (tmux, btop, llama-cpp,
 tmux-resurrect — `update_type: "source-override"`): `bump-overlays` substitutes
