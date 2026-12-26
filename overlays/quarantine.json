@@ -18,19 +18,6 @@
         "verdict": "The src hash for v1.2.0 (sha256-dxhLLqhme7PI0HYjNCG+wWHeNPHSSjJqzazTp1inWiw=) is fine, and I bumped version, tag, src hash and updates.json current_version to 1.2.0. npmDepsHash could not be determined: the bump script found no 'got:' line, and my own builds never reached a hash check. One build with npmDepsHash blank exited 0 with empty output, which I could not explain. Two further builds with the old npmDepsHash (sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=) both failed inside llama-cpp-1.2.0-npm-deps.drv with 'couldn't fetch node_modules/... from registry.npmjs.org: [55] Failed sending data to the peer', a network error from the npm registry (different packages each time, so not a hash mismatch). The old hash is probably stale, because the 1.2.0 lockfile is being refetched, but I have no evidence either way. Not verified: any successful build of llama-cpp 1.2.0, and the correct npmDepsHash. A human or a later retry with a stable network should blank npmDepsHash, build, and copy the 'got:' hash, then confirm the build succeeds. The worktree currently holds the unverified 1.2.0 edit with the old npmDepsHash and should not be committed.",
         "at": "2026-12-21T02:07:15Z"
       }
-    },
-    {
-      "name": "aerospace",
-      "kind": "overlay",
-      "blocked_version": "0.22.2-Beta",
-      "known_good_version": "0.22.1-Beta",
-      "first_failed": "2026-12-15T17:03:44Z",
-      "last_attempt": "2026-12-24T20:48:30Z",
-      "attempts": 4,
-      "phase": "package-build",
-      "fingerprint": "unclassified",
-      "error_excerpt": "\u001b[0;32m-- aerospace: 0.22.1-Beta -> 0.22.2-Beta\u001b[0m\n\u001b[0;31m  fix-hashes --only aerospace failed:\u001b[0m\nChecking hashes in prebuilt-binary overlays (this downloads each artifact)...\n\n--- 42-aerospace.nix ---\n  AeroSpace-v0.22.2-Beta.zip ... stale\n    old: sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=\n    new: sha256-PbgebZC5nGBblF8GXYKSwKXoHVmeGRRuc/ts4+gpLcE=\nsed: can't read s|sha256-t41X97NUwa6KChmLSbnJz1TGHBY04s1eXlzJtFuod+U=|sha256-PbgebZC5nGBblF8GXYKSwKXoHVmeGRRuc/ts4+gpLcE=|g: No such file or directory",
-      "retry_policy": "frozen"
     }
   ]
 }
